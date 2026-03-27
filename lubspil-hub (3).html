@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lubspil Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --bg:#1a1a2e;--bg2:#16213e;--bg3:#0f3460;
+    --panel:#1e2a4a;--panel2:#243358;
+    --ink:#e8f4fd;--ink-mid:#a8c8e8;--ink-light:#6890b0;
+    --accent:#00b4d8;--accent2:#f72585;--accent3:#7209b7;
+    --yellow:#ffd60a;--green:#06d6a0;--red:#ef233c;--orange:#ff8c00;
+    --border:#00b4d8;--border2:#7209b7;
+  }
+  html{image-rendering:pixelated;}
+  body{font-family:'VT323',monospace;background:var(--bg);color:var(--ink);min-height:100vh;
+    background-image:linear-gradient(rgba(0,180,216,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,216,0.03) 1px,transparent 1px);
+    background-size:32px 32px;}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse at 20% 50%,rgba(114,9,183,0.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(0,180,216,0.08) 0%,transparent 60%);}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-track{background:var(--bg2);}
+  ::-webkit-scrollbar-thumb{background:var(--accent);border:2px solid var(--bg);}
+
+  /* ── NAV ── */
+  nav{position:sticky;top:0;z-index:40;background:var(--bg2);border-bottom:4px solid var(--accent);box-shadow:0 4px 0 var(--border2);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:60px;gap:12px;}
+  .nav-logo{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--yellow);cursor:pointer;white-space:nowrap;text-shadow:2px 2px 0 var(--accent2),4px 4px 0 rgba(0,0,0,0.5);}
+  .nav-links{display:flex;gap:2px;flex-wrap:wrap;}
+  .nav-link{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink-mid);background:none;border:2px solid transparent;padding:6px 8px;cursor:pointer;transition:all 0.1s;white-space:nowrap;text-transform:uppercase;}
+  .nav-link:hover{color:var(--yellow);border-color:var(--accent);background:rgba(0,180,216,0.1);box-shadow:2px 2px 0 var(--accent);}
+  .nav-link.active{color:var(--accent);border-color:var(--accent);background:rgba(0,180,216,0.15);box-shadow:2px 2px 0 var(--border2);}
+  .nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .nav-user-info{display:none;align-items:center;gap:7px;}
+  .nav-username{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--green);}
+  #nav-login-btn{font-family:'Press Start 2P',monospace;font-size:7px;text-transform:uppercase;background:var(--panel);border:3px solid var(--accent);color:var(--accent);padding:6px 10px;cursor:pointer;transition:all 0.1s;box-shadow:3px 3px 0 rgba(0,0,0,0.5);}
+  #nav-login-btn:hover{background:rgba(0,180,216,0.15);transform:translate(-1px,-1px);}
+  #nav-editor-btn{font-family:'Press Start 2P',monospace;font-size:7px;text-transform:uppercase;background:var(--accent3);border:3px solid var(--accent2);color:#fff;padding:6px 10px;cursor:pointer;transition:all 0.1s;box-shadow:3px 3px 0 rgba(0,0,0,0.5);}
+  #nav-editor-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(0,0,0,0.5);}
+  #nav-editor-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,0.5);}
+
+  /* ── ROLE BADGES ── */
+  .role-badge{font-family:'Press Start 2P',monospace;font-size:7px;padding:3px 6px;display:inline-block;text-transform:uppercase;}
+  .role-owner{background:var(--yellow);color:#1a1a2e;border:2px solid #e6c009;box-shadow:2px 2px 0 #b89600;}
+  .role-admin{background:var(--accent);color:#fff;border:2px solid #008fb3;box-shadow:2px 2px 0 #006080;}
+  .role-editor{background:var(--green);color:#1a1a2e;border:2px solid #04a87f;box-shadow:2px 2px 0 #037a5c;}
+  .role-member{background:var(--panel2);color:var(--ink-mid);border:2px solid var(--border2);box-shadow:2px 2px 0 rgba(0,0,0,0.4);}
+
+  /* ── PAGES ── */
+  .page{display:none;min-height:calc(100vh - 60px);position:relative;z-index:1;}
+  .page.active{display:block;}
+  .page-inner{max-width:1100px;margin:0 auto;padding:48px 32px;}
+  .page-label{font-family:'Press Start 2P',monospace;font-size:9px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+  .page-title{font-family:'Press Start 2P',monospace;font-size:20px;margin-bottom:8px;line-height:1.4;color:var(--yellow);text-shadow:3px 3px 0 var(--accent2),6px 6px 0 rgba(0,0,0,0.4);}
+  .page-title em{font-style:normal;color:var(--accent);}
+  .divider{height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));width:100%;margin:16px 0 36px;box-shadow:0 2px 8px rgba(0,180,216,0.4);}
+
+  /* ── HOME ── */
+  .home-hero{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-bottom:48px;}
+  .home-desc{font-family:'VT323',monospace;font-size:22px;line-height:1.6;color:var(--ink-mid);border-left:4px solid var(--accent);padding-left:16px;}
+  .home-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .stat-card{background:var(--panel);border:3px solid var(--accent);padding:18px;text-align:center;box-shadow:4px 4px 0 var(--border2);}
+  .stat-num{font-family:'Press Start 2P',monospace;font-size:24px;color:var(--yellow);text-shadow:2px 2px 0 var(--accent2);}
+  .stat-label{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink-light);margin-top:8px;}
+  .home-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+  .home-card{background:var(--panel);border:3px solid var(--border2);padding:20px 16px;cursor:pointer;transition:all 0.1s;box-shadow:4px 4px 0 rgba(0,0,0,0.5);}
+  .home-card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--accent);border-color:var(--accent);}
+  .home-card-icon{font-size:28px;margin-bottom:10px;display:block;}
+  .home-card-title{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--yellow);margin-bottom:8px;line-height:1.5;}
+  .home-card-desc{font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);line-height:1.4;}
+
+  /* ── ANNOUNCEMENTS ── */
+  .ann-list{display:flex;flex-direction:column;gap:16px;}
+  .ann-card{border:3px solid var(--accent);background:var(--panel);padding:22px;position:relative;box-shadow:4px 4px 0 var(--border2);}
+  .ann-card::before{content:'> ';position:absolute;left:-20px;top:22px;color:var(--accent);font-family:'Press Start 2P',monospace;font-size:10px;}
+  .ann-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .ann-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .ann-tag{font-family:'Press Start 2P',monospace;font-size:7px;text-transform:uppercase;border:2px solid var(--yellow);color:var(--yellow);padding:3px 7px;background:rgba(255,214,10,0.1);}
+  .ann-date{font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);}
+  .ann-author{display:flex;align-items:center;gap:6px;}
+  .ann-author-name{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--green);}
+  .ann-title{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--ink);margin-bottom:10px;line-height:1.6;}
+  .ann-body{font-family:'VT323',monospace;font-size:20px;line-height:1.6;color:var(--ink-mid);white-space:pre-wrap;}
+
+  /* ── PORTFOLIO ── */
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+  .project-card{border:3px solid var(--border2);background:var(--panel);transition:all 0.1s;overflow:hidden;box-shadow:4px 4px 0 rgba(0,0,0,0.5);}
+  .project-card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--accent);border-color:var(--accent);}
+  .project-inner{padding:20px;}
+  .project-num{font-family:'Press Start 2P',monospace;font-size:24px;color:var(--accent3);text-shadow:2px 2px 0 var(--accent);line-height:1;margin-bottom:10px;}
+  .project-title{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--yellow);margin-bottom:8px;line-height:1.6;}
+  .project-desc{font-family:'VT323',monospace;font-size:18px;color:var(--ink-mid);line-height:1.5;margin-bottom:12px;}
+  .project-video{width:100%;aspect-ratio:16/9;border:none;display:block;background:var(--bg);}
+  .project-tag{display:inline-block;font-family:'Press Start 2P',monospace;font-size:7px;text-transform:uppercase;border:2px solid var(--accent2);color:var(--accent2);padding:3px 7px;margin-top:8px;background:rgba(247,37,133,0.1);}
+
+  /* ── WIKI ── */
+  .wiki-layout{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start;}
+  .wiki-sidebar{border:3px solid var(--accent);background:var(--panel);padding:16px;position:sticky;top:80px;box-shadow:4px 4px 0 var(--border2);}
+  .wiki-sidebar-title{font-family:'Press Start 2P',monospace;font-size:8px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--border2);}
+  .wiki-nav-item{display:block;width:100%;background:none;border:none;text-align:left;font-family:'VT323',monospace;font-size:20px;color:var(--ink-mid);padding:6px 8px;cursor:pointer;border-left:3px solid transparent;transition:all 0.1s;}
+  .wiki-nav-item:hover{color:var(--yellow);border-left-color:var(--accent);}
+  .wiki-nav-item.active{color:var(--accent);border-left-color:var(--accent2);background:rgba(0,180,216,0.1);}
+  .wiki-article-title{font-family:'Press Start 2P',monospace;font-size:15px;color:var(--yellow);margin-bottom:8px;line-height:1.5;text-shadow:2px 2px 0 var(--accent2);}
+  .wiki-article-meta{font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--border2);}
+  .wiki-article-body{font-family:'VT323',monospace;font-size:20px;line-height:1.7;color:var(--ink-mid);white-space:pre-wrap;}
+
+  /* ── CHAT ── */
+  .chat-box{border:3px solid var(--accent);background:var(--bg2);height:460px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:4px 4px 0 var(--border2);}
+  .chat-msg{display:flex;flex-direction:column;gap:2px;}
+  .chat-msg-header{display:flex;align-items:center;gap:8px;}
+  .chat-msg-name{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--accent);}
+  .chat-msg-time{font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);}
+  .chat-msg-body{font-family:'VT323',monospace;font-size:20px;color:var(--ink);line-height:1.5;}
+  .chat-msg.mine .chat-msg-name{color:var(--yellow);}
+  .chat-input-row{display:flex;border:3px solid var(--accent);border-top:none;box-shadow:4px 4px 0 var(--border2);}
+  .chat-input{flex:1;background:var(--panel);border:none;padding:12px 14px;font-family:'VT323',monospace;font-size:20px;color:var(--ink);outline:none;}
+  .chat-send{background:var(--accent);color:#fff;border:none;padding:12px 18px;font-family:'Press Start 2P',monospace;font-size:8px;cursor:pointer;transition:all 0.1s;}
+  .chat-send:hover{background:var(--accent2);}
+  .chat-locked{text-align:center;padding:40px;border:3px dashed var(--accent);box-shadow:4px 4px 0 var(--border2);}
+  .chat-locked p{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--ink-light);line-height:1.8;margin-bottom:16px;}
+
+  /* ── POSTS ── */
+  .posts-grid{display:flex;flex-direction:column;gap:14px;max-width:800px;}
+  .post-card{border:3px solid var(--accent);background:var(--panel);padding:20px;position:relative;box-shadow:4px 4px 0 var(--border2);}
+  .post-card.suggest{border-color:var(--yellow);box-shadow:4px 4px 0 #b89600;}
+  .post-card.trade{border-color:var(--green);box-shadow:4px 4px 0 #037a5c;}
+  .post-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .post-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .post-tag{font-family:'Press Start 2P',monospace;font-size:7px;text-transform:uppercase;padding:3px 7px;}
+  .post-tag.suggest{border:2px solid var(--yellow);color:var(--yellow);background:rgba(255,214,10,0.1);}
+  .post-tag.trade{border:2px solid var(--green);color:var(--green);background:rgba(6,214,160,0.1);}
+  .post-date{font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);}
+  .post-author{display:flex;align-items:center;gap:6px;}
+  .post-author-name{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--green);}
+  .post-title{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--yellow);margin-bottom:8px;line-height:1.6;}
+  .post-body{font-family:'VT323',monospace;font-size:19px;line-height:1.6;color:var(--ink-mid);white-space:pre-wrap;}
+  .post-new-btn{margin-bottom:20px;}
+  .locked-msg{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--ink-light);padding:40px;border:3px dashed var(--accent);text-align:center;line-height:1.8;box-shadow:4px 4px 0 var(--border2);}
+
+  /* ── FORUM ── */
+  .forum-list{display:flex;flex-direction:column;gap:10px;max-width:860px;}
+  .forum-thread-row{border:3px solid var(--border2);background:var(--panel);padding:16px 20px;cursor:pointer;transition:all 0.1s;display:flex;align-items:center;gap:14px;box-shadow:4px 4px 0 rgba(0,0,0,0.4);}
+  .forum-thread-row:hover{border-color:var(--accent);box-shadow:6px 6px 0 var(--accent);transform:translate(-2px,-2px);}
+  .forum-thread-info{flex:1;min-width:0;}
+  .forum-thread-title{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--yellow);margin-bottom:6px;line-height:1.5;}
+  .forum-thread-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .forum-thread-author{font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);}
+  .forum-thread-stats{font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);}
+  .forum-tag{font-family:'Press Start 2P',monospace;font-size:7px;text-transform:uppercase;border:2px solid var(--accent3);color:var(--accent3);padding:2px 6px;background:rgba(114,9,183,0.15);}
+  .forum-back{font-family:'Press Start 2P',monospace;font-size:8px;text-transform:uppercase;background:none;border:2px solid var(--accent);color:var(--accent);cursor:pointer;margin-bottom:20px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--border2);}
+  .forum-back:hover{background:rgba(0,180,216,0.15);}
+  .forum-post-title{font-family:'Press Start 2P',monospace;font-size:15px;color:var(--yellow);margin-bottom:8px;line-height:1.5;text-shadow:2px 2px 0 var(--accent2);}
+  .forum-post-meta{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:3px solid var(--border2);}
+  .forum-post-body{font-family:'VT323',monospace;font-size:20px;line-height:1.7;color:var(--ink-mid);white-space:pre-wrap;margin-bottom:16px;}
+  .forum-reactions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:16px;border-bottom:2px solid var(--border2);}
+  .reaction-btn{background:var(--panel2);border:2px solid var(--border2);padding:5px 10px;font-size:14px;cursor:pointer;transition:all 0.1s;display:flex;align-items:center;gap:4px;box-shadow:2px 2px 0 rgba(0,0,0,0.4);}
+  .reaction-btn:hover{border-color:var(--accent);transform:translate(-1px,-1px);}
+  .reaction-btn.reacted{background:var(--accent3);border-color:var(--accent2);color:#fff;box-shadow:2px 2px 0 var(--accent2);}
+  .reaction-count{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--ink-mid);}
+  .like-btn{background:var(--panel);border:2px solid var(--accent2);padding:6px 14px;font-family:'Press Start 2P',monospace;font-size:8px;cursor:pointer;transition:all 0.1s;display:flex;align-items:center;gap:6px;color:var(--accent2);box-shadow:2px 2px 0 #7209b7;}
+  .like-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #7209b7;}
+  .like-btn.liked{background:var(--accent2);color:#fff;}
+  .replies-section{margin-top:16px;}
+  .replies-title{font-family:'Press Start 2P',monospace;font-size:9px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;}
+  .reply-card{border:2px solid var(--border2);background:var(--bg2);padding:14px 18px;margin-bottom:10px;}
+  .reply-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .reply-name{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--accent);}
+  .reply-time{font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);}
+  .reply-body{font-family:'VT323',monospace;font-size:19px;line-height:1.6;color:var(--ink-mid);white-space:pre-wrap;margin-bottom:8px;}
+  .reply-actions{display:flex;align-items:center;gap:6px;}
+  .reply-like{background:none;border:2px solid var(--border2);padding:3px 10px;font-family:'Press Start 2P',monospace;font-size:7px;cursor:pointer;transition:all 0.1s;color:var(--ink-light);display:flex;align-items:center;gap:4px;}
+  .reply-like:hover{border-color:var(--accent2);color:var(--accent2);}
+  .reply-like.liked{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+  .reply-input-area{margin-top:16px;border-top:2px solid var(--border2);padding-top:16px;}
+  .reply-input-area textarea{width:100%;background:var(--panel);border:2px solid var(--border2);padding:10px 14px;font-family:'VT323',monospace;font-size:20px;color:var(--ink);outline:none;resize:vertical;min-height:80px;}
+  .reply-input-area textarea:focus{border-color:var(--accent);}
+
+  /* ── FOOTER ── */
+  footer{border-top:4px solid var(--accent);box-shadow:0 -2px 0 var(--border2);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;background:var(--bg2);}
+  footer p{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink-light);}
+
+  /* ── UTILS ── */
+  .empty-state{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--ink-light);padding:48px;border:3px dashed var(--border2);text-align:center;line-height:2;box-shadow:4px 4px 0 rgba(0,0,0,0.3);}
+
+  /* ── MODALS ── */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:100;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.active{display:flex;}
+  .modal{background:var(--bg2);border:4px solid var(--accent);width:100%;max-width:500px;padding:36px;position:relative;max-height:90vh;overflow-y:auto;box-shadow:8px 8px 0 var(--border2);}
+  .modal-close{position:absolute;top:12px;right:14px;background:var(--accent2);border:2px solid #c41d6a;font-size:14px;cursor:pointer;color:#fff;line-height:1;padding:2px 7px;font-family:'Press Start 2P',monospace;box-shadow:2px 2px 0 rgba(0,0,0,0.5);}
+  .modal-close:hover{background:#c41d6a;}
+  .modal h2{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--yellow);margin-bottom:6px;line-height:1.5;text-shadow:2px 2px 0 var(--accent2);}
+  .modal-sub{font-family:'VT323',monospace;font-size:18px;color:var(--ink-light);margin-bottom:22px;padding-bottom:12px;border-bottom:2px solid var(--border2);}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-family:'Press Start 2P',monospace;font-size:8px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+  .form-group input,.form-group textarea,.form-group select{width:100%;background:var(--panel);border:2px solid var(--border2);padding:9px 12px;font-family:'VT323',monospace;font-size:20px;color:var(--ink);outline:none;transition:border-color 0.15s;}
+  .form-group input:focus,.form-group textarea:focus{border-color:var(--accent);}
+  .form-group textarea{resize:vertical;min-height:80px;}
+  .btn-primary{width:100%;background:var(--accent3);color:#fff;border:3px solid var(--accent2);padding:12px;font-family:'Press Start 2P',monospace;font-size:10px;text-transform:uppercase;cursor:pointer;transition:all 0.1s;margin-top:6px;box-shadow:4px 4px 0 rgba(0,0,0,0.5);}
+  .btn-primary:hover{background:var(--accent2);transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(0,0,0,0.5);}
+  .btn-secondary{background:none;color:var(--ink-mid);border:2px solid var(--border2);padding:6px 12px;font-family:'Press Start 2P',monospace;font-size:8px;text-transform:uppercase;cursor:pointer;transition:all 0.1s;box-shadow:2px 2px 0 rgba(0,0,0,0.4);}
+  .btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-danger{background:none;color:var(--red);border:2px solid var(--red);padding:5px 10px;font-family:'Press Start 2P',monospace;font-size:7px;text-transform:uppercase;cursor:pointer;transition:all 0.1s;}
+  .btn-danger:hover{background:var(--red);color:#fff;}
+  .btn-outline{background:none;color:var(--accent);border:3px solid var(--accent);padding:10px 20px;font-family:'Press Start 2P',monospace;font-size:8px;text-transform:uppercase;cursor:pointer;transition:all 0.1s;box-shadow:3px 3px 0 var(--border2);}
+  .btn-outline:hover{background:rgba(0,180,216,0.15);transform:translate(-1px,-1px);}
+  .form-error{color:var(--red);font-family:'Press Start 2P',monospace;font-size:8px;margin-top:8px;line-height:1.6;}
+  .form-success{color:var(--green);font-family:'Press Start 2P',monospace;font-size:8px;margin-top:8px;line-height:1.6;}
+  .form-toggle{text-align:center;margin-top:14px;font-family:'VT323',monospace;font-size:18px;color:var(--ink-mid);}
+  .form-toggle a{color:var(--accent);cursor:pointer;text-decoration:underline;}
+
+  /* ── MEMBER PROFILE AREA IN MODAL ── */
+  .member-info-box{background:var(--panel);border:2px solid var(--accent);padding:14px;margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+  .member-avatar{width:44px;height:44px;background:var(--accent3);border:3px solid var(--accent2);display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',monospace;font-size:16px;color:#fff;flex-shrink:0;text-transform:uppercase;}
+  .member-details{flex:1;}
+  .member-name-big{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--yellow);margin-bottom:6px;}
+
+  /* ── EDITOR PANEL ── */
+  .editor-panel{display:none;position:fixed;top:0;right:0;width:460px;height:100vh;background:var(--bg2);border-left:4px solid var(--accent);box-shadow:-4px 0 0 var(--border2);z-index:50;flex-direction:column;}
+  .editor-panel.active{display:flex;}
+  .editor-header{padding:16px 20px 12px;border-bottom:3px solid var(--border2);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);flex-shrink:0;}
+  .editor-header h3{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--yellow);text-shadow:1px 1px 0 var(--accent2);}
+  .editor-tabs{display:flex;border-bottom:3px solid var(--border2);background:var(--bg2);flex-shrink:0;overflow-x:auto;}
+  .editor-tab{flex-shrink:0;font-family:'Press Start 2P',monospace;font-size:7px;text-transform:uppercase;background:none;border:none;border-bottom:3px solid transparent;padding:10px 8px;cursor:pointer;color:var(--ink-light);transition:all 0.1s;margin-bottom:-3px;}
+  .editor-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .editor-body{padding:20px;flex:1;overflow-y:auto;}
+  .editor-tab-content{display:none;}
+  .editor-tab-content.active{display:block;}
+  .editor-section{margin-bottom:24px;padding-bottom:24px;border-bottom:2px solid var(--border2);}
+  .editor-section:last-child{border-bottom:none;}
+  .editor-section-title{font-family:'Press Start 2P',monospace;font-size:8px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+  .item-row{background:var(--panel);border:2px solid var(--border2);padding:8px 12px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .item-row-title{font-family:'VT323',monospace;font-size:18px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
+  .editor-actions{display:flex;gap:8px;margin-top:10px;}
+  .member-row{background:var(--panel);border:2px solid var(--border2);padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+  .member-row-name{font-family:'VT323',monospace;font-size:20px;flex:1;color:var(--ink);}
+  .member-row select{font-family:'Press Start 2P',monospace;font-size:8px;background:var(--bg);border:2px solid var(--border2);padding:4px 8px;color:var(--ink);cursor:pointer;}
+
+  /* ── PERMISSION NOTICE ── */
+  .permission-notice{background:rgba(247,37,133,0.1);border:2px solid var(--accent2);padding:12px 16px;margin-bottom:16px;font-family:'Press Start 2P',monospace;font-size:8px;color:var(--accent2);line-height:1.8;}
+
+  /* ── CHAOS EFFECTS ── */
+  @keyframes disco-bg{0%{background-color:rgba(255,0,100,0.18);}14%{background-color:rgba(255,165,0,0.18);}28%{background-color:rgba(255,255,0,0.18);}42%{background-color:rgba(0,255,100,0.18);}57%{background-color:rgba(0,200,255,0.18);}71%{background-color:rgba(100,0,255,0.18);}85%{background-color:rgba(255,0,200,0.18);}100%{background-color:rgba(255,0,100,0.18);}}
+  @keyframes disco-text{0%{color:#ff0064;text-shadow:0 0 16px #ff0064,0 0 32px #ff0064;}25%{color:#ffd60a;text-shadow:0 0 16px #ffd60a,0 0 32px #ffd60a;}50%{color:#06d6a0;text-shadow:0 0 16px #06d6a0,0 0 32px #06d6a0;}75%{color:#00b4d8;text-shadow:0 0 16px #00b4d8,0 0 32px #00b4d8;}100%{color:#ff0064;text-shadow:0 0 16px #ff0064,0 0 32px #ff0064;}}
+  @keyframes disco-border{0%{border-color:#ff0064;box-shadow:0 0 20px #ff0064,inset 0 0 20px rgba(255,0,100,0.1);}25%{border-color:#ffd60a;box-shadow:0 0 20px #ffd60a,inset 0 0 20px rgba(255,214,10,0.1);}50%{border-color:#06d6a0;box-shadow:0 0 20px #06d6a0,inset 0 0 20px rgba(6,214,160,0.1);}75%{border-color:#7209b7;box-shadow:0 0 20px #7209b7,inset 0 0 20px rgba(114,9,183,0.1);}100%{border-color:#ff0064;box-shadow:0 0 20px #ff0064,inset 0 0 20px rgba(255,0,100,0.1);}}
+  body.disco-mode{animation:disco-bg 0.4s infinite;}
+  body.disco-mode nav{animation:disco-border 0.4s infinite;}
+  body.disco-mode .page-title{animation:disco-text 0.4s infinite;}
+  body.disco-mode .stat-card{animation:disco-border 0.4s infinite;}
+  body.disco-mode .home-card{animation:disco-border 0.6s infinite;}
+  body.disco-mode .ann-card{animation:disco-border 0.5s infinite;}
+  body.disco-mode .nav-logo{animation:disco-text 0.3s infinite;}
+  #lightning-overlay{display:none;position:fixed;inset:0;z-index:9998;pointer-events:none;}
+  @keyframes zap{0%{opacity:0;}5%{opacity:1;background:rgba(255,255,200,0.95);}10%{opacity:0;}15%{opacity:0.7;background:rgba(200,220,255,0.8);}20%{opacity:0;}100%{opacity:0;}}
+  @keyframes shake{0%,100%{transform:translate(0,0);}10%{transform:translate(-6px,4px);}20%{transform:translate(6px,-4px);}30%{transform:translate(-4px,6px);}40%{transform:translate(4px,-2px);}50%{transform:translate(-2px,4px);}60%{transform:translate(6px,2px);}70%{transform:translate(-4px,-4px);}80%{transform:translate(2px,6px);}90%{transform:translate(-6px,-2px);}}
+  body.lightning-mode{animation:shake 0.12s infinite;}
+  body.lightning-mode #lightning-overlay{display:block;animation:zap 0.3s infinite;}
+  .lightning-bolt{position:fixed;pointer-events:none;z-index:9999;font-size:80px;animation:boltFall 0.6s ease-in forwards;}
+  @keyframes boltFall{0%{opacity:1;transform:translateY(-20px) rotate(-10deg);}100%{opacity:0;transform:translateY(60px) rotate(10deg);}}
+  @keyframes toxic-pulse{0%,100%{background-color:rgba(0,80,0,0.18);filter:hue-rotate(0deg);}50%{background-color:rgba(57,255,20,0.12);filter:hue-rotate(30deg);}}
+  @keyframes toxic-drip{0%{transform:translateY(-10px);opacity:1;}100%{transform:translateY(100vh);opacity:0;}}
+  @keyframes toxic-text{0%,100%{color:#39ff14;text-shadow:0 0 10px #39ff14,0 0 20px #39ff14;}50%{color:#00aa00;text-shadow:0 0 5px #00aa00;}}
+  body.toxic-mode{animation:toxic-pulse 1.2s infinite;}
+  body.toxic-mode .page-title{animation:toxic-text 0.8s infinite;}
+  body.toxic-mode nav{border-bottom-color:#39ff14;box-shadow:0 4px 0 #1a7a00,0 0 30px rgba(57,255,20,0.3);}
+  .toxic-drop{position:fixed;pointer-events:none;z-index:9995;font-size:20px;animation:toxic-drip 2s ease-in forwards;}
+  @keyframes glitch-skew{0%,100%{transform:skewX(0deg);filter:none;}5%{transform:skewX(-8deg);filter:hue-rotate(90deg) saturate(2);}10%{transform:skewX(6deg);filter:hue-rotate(180deg);}15%{transform:skewX(0deg);filter:none;}20%{transform:skewX(-4deg) skewY(2deg);filter:invert(0.15) hue-rotate(270deg);}25%{transform:skewX(0deg);filter:none;}}
+  @keyframes glitch-bar{0%{top:-10%;opacity:0;}10%{opacity:0.7;}90%{opacity:0.7;}100%{top:110%;opacity:0;}}
+  @keyframes glitch-rgb{0%,100%{text-shadow:none;}25%{text-shadow:-3px 0 #ff0000,3px 0 #00ffff;}50%{text-shadow:3px 0 #ff00ff,-3px 0 #00ff00;}75%{text-shadow:-3px 0 #0000ff,3px 0 #ffff00;}}
+  body.glitch-mode{animation:glitch-skew 0.4s infinite;}
+  body.glitch-mode .page-title{animation:glitch-rgb 0.3s infinite;}
+  body.glitch-mode nav{animation:glitch-skew 0.2s infinite;}
+  .glitch-bar{position:fixed;left:0;width:100%;height:3px;pointer-events:none;z-index:9995;background:linear-gradient(90deg,transparent,#b44fff,#00ffff,transparent);animation:glitch-bar 1.5s linear forwards;}
+  .glitch-block{position:fixed;pointer-events:none;z-index:9994;background:rgba(180,79,255,0.5);animation:pixelIn 0.1s steps(2) both;}
+  @keyframes chaos-spin{0%{transform:rotate(0deg) scale(1);}25%{transform:rotate(2deg) scale(1.01);}50%{transform:rotate(-2deg) scale(0.99);}75%{transform:rotate(1deg) scale(1.01);}100%{transform:rotate(0deg) scale(1);}}
+  @keyframes chaos-color{0%{filter:hue-rotate(0deg) saturate(1);}20%{filter:hue-rotate(72deg) saturate(3) contrast(1.2);}40%{filter:hue-rotate(144deg) saturate(2) brightness(1.3);}60%{filter:hue-rotate(216deg) saturate(3) contrast(0.8);}80%{filter:hue-rotate(288deg) saturate(2) brightness(0.8);}100%{filter:hue-rotate(360deg) saturate(1);}}
+  @keyframes chaos-float{0%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-20px) rotate(180deg);}100%{transform:translateY(0) rotate(360deg);}}
+  body.chaos-mode{animation:chaos-spin 0.3s infinite,chaos-color 0.8s infinite;}
+  body.chaos-mode nav{animation:chaos-flash 0.15s infinite;}
+  body.chaos-mode .page-title{animation:glitch-rgb 0.2s infinite,chaos-float 1s infinite;}
+  .chaos-emoji{position:fixed;pointer-events:none;z-index:9995;font-size:32px;animation:chaos-float 1s infinite;}
+  @keyframes taco-fall{0%{transform:translateY(-60px) rotate(0deg);opacity:1;}100%{transform:translateY(105vh) rotate(720deg);opacity:0.5;}}
+  @keyframes taco-wobble{0%,100%{transform:rotate(-10deg);}50%{transform:rotate(10deg);}}
+  body.taco-mode nav{border-bottom-color:#ff8c00;box-shadow:0 4px 0 #7a3d00;}
+  body.taco-mode .page-title{animation:taco-wobble 0.4s infinite;color:#ff8c00;text-shadow:2px 2px 0 #7a3d00;}
+  .taco-item{position:fixed;pointer-events:none;z-index:9995;animation:taco-fall linear forwards;}
+  #global-msg-banner{display:none;position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9997;background:var(--bg2);border:4px solid var(--yellow);box-shadow:0 0 30px var(--yellow),6px 6px 0 var(--accent2);padding:16px 32px;text-align:center;min-width:300px;max-width:80vw;}
+  #global-msg-banner p{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--yellow);line-height:1.6;text-shadow:2px 2px 0 var(--accent2);word-break:break-word;}
+  @keyframes bannerIn{from{opacity:0;transform:translateX(-50%) translateY(-20px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  @keyframes pixelIn{from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:scale(1);}}
+  .page.active{animation:fadeIn 0.2s steps(4) both;}
+  .modal-overlay.active .modal{animation:pixelIn 0.15s steps(3) both;}
+
+  /* ── DASHBOARD ── */
+  #dash-overview{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+</style>
+</head>
+<body>
+
+<div id="lightning-overlay"></div>
+<div id="global-msg-banner"><p id="global-msg-text"></p></div>
+
+<nav>
+  <div class="nav-logo" onclick="goTo('home')">Lubspil <span>Hub</span></div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="goTo('home')" id="nav-home">Home</button>
+    <button class="nav-link" onclick="goTo('announcements')" id="nav-announcements">Announce</button>
+    <button class="nav-link" onclick="goTo('portfolio')" id="nav-portfolio">Portfolio</button>
+    <button class="nav-link" onclick="goTo('wiki')" id="nav-wiki">Wiki</button>
+    <button class="nav-link" onclick="goTo('chat')" id="nav-chat">Chat</button>
+    <button class="nav-link" onclick="goTo('suggestions')" id="nav-suggestions">Suggestions</button>
+    <button class="nav-link" onclick="goTo('trading')" id="nav-trading">Trading</button>
+    <button class="nav-link" onclick="goTo('forum')" id="nav-forum">Forum</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user-info" id="nav-user-info">
+      <span class="nav-username" id="nav-username"></span>
+      <span class="role-badge" id="nav-role-badge"></span>
+    </div>
+    <button id="nav-login-btn" onclick="openAuthModal()" style="display:block;">Login / Register</button>
+    <button id="nav-editor-btn" onclick="openEditor()" style="display:none;">Editor</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="page-inner">
+    <p class="page-label">Welcome to</p>
+    <h1 class="page-title">Lubspil <em>Hub</em></h1>
+    <div class="divider"></div>
+    <div class="home-hero">
+      <p class="home-desc" id="home-desc">Your central hub for everything Lubspil. Chat, trade, suggest, and explore — all in one place.</p>
+      <div class="home-stats">
+        <div class="stat-card"><div class="stat-num" id="stat-ann">0</div><div class="stat-label">Announcements</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-proj">0</div><div class="stat-label">Projects</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-wiki">0</div><div class="stat-label">Wiki Pages</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-members">0</div><div class="stat-label">Members</div></div>
+      </div>
+    </div>
+    <div class="home-cards">
+      <div class="home-card" onclick="goTo('announcements')"><div class="home-card-icon">📢</div><div class="home-card-title">Announce</div><div class="home-card-desc">Latest news & updates.</div></div>
+      <div class="home-card" onclick="goTo('portfolio')"><div class="home-card-icon">🎬</div><div class="home-card-title">Portfolio</div><div class="home-card-desc">Projects & videos.</div></div>
+      <div class="home-card" onclick="goTo('wiki')"><div class="home-card-icon">📖</div><div class="home-card-title">Wiki</div><div class="home-card-desc">Knowledge base.</div></div>
+      <div class="home-card" onclick="goTo('chat')"><div class="home-card-icon">💬</div><div class="home-card-title">Chat</div><div class="home-card-desc">Talk with members.</div></div>
+      <div class="home-card" onclick="goTo('suggestions')"><div class="home-card-icon">💡</div><div class="home-card-title">Suggestions</div><div class="home-card-desc">Share your ideas.</div></div>
+      <div class="home-card" onclick="goTo('trading')"><div class="home-card-icon">🔄</div><div class="home-card-title">Trading</div><div class="home-card-desc">Trade game items.</div></div>
+      <div class="home-card" onclick="goTo('forum')"><div class="home-card-icon">🗣️</div><div class="home-card-title">Forum</div><div class="home-card-desc">Discuss, reply & react.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ANNOUNCEMENTS -->
+<div class="page" id="page-announcements">
+  <div class="page-inner">
+    <p class="page-label">Latest Updates</p>
+    <h1 class="page-title">Announce<em>ments</em></h1>
+    <div class="divider"></div>
+    <div class="ann-list" id="ann-list"><div class="empty-state">No announcements yet.</div></div>
+  </div>
+</div>
+
+<!-- PORTFOLIO -->
+<div class="page" id="page-portfolio">
+  <div class="page-inner">
+    <p class="page-label">Selected Work</p>
+    <h1 class="page-title">Port<em>folio</em></h1>
+    <div class="divider"></div>
+    <div class="projects-grid" id="projects-grid"><div class="empty-state">No projects yet.</div></div>
+  </div>
+</div>
+
+<!-- WIKI -->
+<div class="page" id="page-wiki">
+  <div class="page-inner">
+    <p class="page-label">Knowledge Base</p>
+    <h1 class="page-title">The <em>Wiki</em></h1>
+    <div class="divider"></div>
+    <div class="wiki-layout">
+      <div class="wiki-sidebar"><div class="wiki-sidebar-title">Pages</div><div id="wiki-nav"></div></div>
+      <div id="wiki-content"><div class="empty-state">Select a page from the sidebar.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="page" id="page-chat">
+  <div class="page-inner">
+    <p class="page-label">Members Only</p>
+    <h1 class="page-title">Live <em>Chat</em></h1>
+    <div class="divider"></div>
+    <div id="chat-area">
+      <div class="chat-locked"><p>You need to be logged in to chat.</p><button class="btn-outline" onclick="openAuthModal()">Login / Register</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUGGESTIONS -->
+<div class="page" id="page-suggestions">
+  <div class="page-inner">
+    <p class="page-label">Share Your Ideas</p>
+    <h1 class="page-title">Sugges<em>tions</em></h1>
+    <div class="divider"></div>
+    <div id="suggestions-area"><div class="locked-msg">Log in to post and read suggestions.</div></div>
+  </div>
+</div>
+
+<!-- TRADING -->
+<div class="page" id="page-trading">
+  <div class="page-inner">
+    <p class="page-label">Game Items</p>
+    <h1 class="page-title">Tra<em>ding</em></h1>
+    <div class="divider"></div>
+    <div id="trading-area"><div class="locked-msg">Log in to post and browse trades.</div></div>
+  </div>
+</div>
+
+<!-- FORUM -->
+<div class="page" id="page-forum">
+  <div class="page-inner">
+    <p class="page-label">Community</p>
+    <h1 class="page-title">Fo<em>rum</em></h1>
+    <div class="divider"></div>
+    <div id="forum-area"></div>
+  </div>
+</div>
+
+<footer>
+  <p id="footer-left">© Lubspil Hub</p>
+  <p id="footer-right">All rights reserved.</p>
+</footer>
+
+<!-- ══════════════════════════════════
+     AUTH MODAL (Login + Register)
+════════════════════════════════════ -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('auth-modal')">&times;</button>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login">
+      <h2>Sign In</h2>
+      <p class="modal-sub">Access your account</p>
+      <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <p class="form-error" id="login-error" style="display:none"></p>
+      <button class="btn-primary" onclick="doLogin()">Sign In</button>
+      <p class="form-toggle">No account? <a onclick="showSignup()">Create one</a></p>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="form-signup" style="display:none">
+      <h2>Create Account</h2>
+      <p class="modal-sub">Everyone can join! 🎮</p>
+      <div class="form-group"><label>Email</label><input type="email" id="signup-email" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Username</label><input type="text" id="signup-username" placeholder="choose a username" maxlength="24"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="signup-password" placeholder="••••••••"></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="signup-confirm" placeholder="••••••••" onkeydown="if(event.key==='Enter')doSignup()"></div>
+      <p id="signup-role-hint" style="font-family:'VT323',monospace;font-size:17px;color:var(--ink-light);margin-bottom:10px;padding:8px 12px;border:2px solid var(--border2);background:var(--panel);">
+        📌 Anyone can join as a <b style="color:var(--ink-mid);">Member</b> and use chat, forum, suggestions & trading.
+      </p>
+      <p class="form-error" id="signup-error" style="display:none"></p>
+      <p class="form-success" id="signup-success" style="display:none"></p>
+      <button class="btn-primary" onclick="doSignup()">Create Account</button>
+      <p class="form-toggle">Have an account? <a onclick="showLogin()">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ANNOUNCEMENT MODAL -->
+<div class="modal-overlay" id="ann-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('ann-modal')">&times;</button>
+    <h2 id="ann-modal-title">Add Announcement</h2>
+    <p class="modal-sub">Post an update</p>
+    <input type="hidden" id="ann-edit-id">
+    <div class="form-group"><label>Title</label><input type="text" id="a-title" placeholder="Announcement title"></div>
+    <div class="form-group"><label>Tag</label><input type="text" id="a-tag" placeholder="e.g. News, Update, Event"></div>
+    <div class="form-group"><label>Content</label><textarea id="a-body" style="min-height:120px;" placeholder="Write your announcement..."></textarea></div>
+    <p class="form-error" id="ann-error" style="display:none"></p>
+    <button class="btn-primary" onclick="saveAnn()">Post Announcement</button>
+  </div>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('project-modal')">&times;</button>
+    <h2 id="project-modal-title">Add Project</h2>
+    <p class="modal-sub">Add to the portfolio</p>
+    <input type="hidden" id="p-edit-id">
+    <div class="form-group"><label>Title</label><input type="text" id="p-title" placeholder="Project title"></div>
+    <div class="form-group"><label>Description</label><textarea id="p-desc" placeholder="What is this project?"></textarea></div>
+    <div class="form-group"><label>Streamable URL</label><input type="text" id="p-video" placeholder="https://streamable.com/xxxxxx"></div>
+    <div class="form-group"><label>Tag</label><input type="text" id="p-tag" placeholder="e.g. Film, Music, Design"></div>
+    <p class="form-error" id="project-error" style="display:none"></p>
+    <button class="btn-primary" onclick="saveProject()">Save Project</button>
+  </div>
+</div>
+
+<!-- WIKI MODAL -->
+<div class="modal-overlay" id="wiki-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('wiki-modal')">&times;</button>
+    <h2 id="wiki-modal-title">Add Wiki Page</h2>
+    <p class="modal-sub">Add a knowledge base article</p>
+    <input type="hidden" id="w-edit-id">
+    <div class="form-group"><label>Page Title</label><input type="text" id="w-title" placeholder="e.g. Getting Started"></div>
+    <div class="form-group"><label>Content</label><textarea id="w-body" style="min-height:160px;" placeholder="Write the page content..."></textarea></div>
+    <p class="form-error" id="wiki-error" style="display:none"></p>
+    <button class="btn-primary" onclick="saveWiki()">Save Page</button>
+  </div>
+</div>
+
+<!-- SUGGESTION MODAL -->
+<div class="modal-overlay" id="suggest-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('suggest-modal')">&times;</button>
+    <h2>New Suggestion</h2>
+    <p class="modal-sub">Share your idea</p>
+    <div class="form-group"><label>Title</label><input type="text" id="sug-title" placeholder="Your suggestion title"></div>
+    <div class="form-group"><label>Details</label><textarea id="sug-body" style="min-height:100px;" placeholder="Describe your idea..."></textarea></div>
+    <p class="form-error" id="sug-error" style="display:none"></p>
+    <button class="btn-primary" onclick="saveSuggestion()">Post Suggestion</button>
+  </div>
+</div>
+
+<!-- TRADE MODAL -->
+<div class="modal-overlay" id="trade-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('trade-modal')">&times;</button>
+    <h2>New Trade</h2>
+    <p class="modal-sub">List your trade offer</p>
+    <div class="form-group"><label>Title</label><input type="text" id="tr-title" placeholder="e.g. Trading sword for shield"></div>
+    <div class="form-group"><label>Game</label><input type="text" id="tr-game" placeholder="e.g. Minecraft, Roblox..."></div>
+    <div class="form-group"><label>Details</label><textarea id="tr-body" style="min-height:100px;" placeholder="What are you offering and what do you want?"></textarea></div>
+    <p class="form-error" id="tr-error" style="display:none"></p>
+    <button class="btn-primary" onclick="saveTrade()">Post Trade</button>
+  </div>
+</div>
+
+<!-- FORUM THREAD MODAL -->
+<div class="modal-overlay" id="forum-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('forum-modal')">&times;</button>
+    <h2>New Thread</h2>
+    <p class="modal-sub">Start a discussion</p>
+    <div class="form-group"><label>Title</label><input type="text" id="f-title" placeholder="What do you want to discuss?"></div>
+    <div class="form-group"><label>Tag (optional)</label><input type="text" id="f-tag" placeholder="e.g. General, Gaming, Off-topic"></div>
+    <div class="form-group"><label>Content</label><textarea id="f-body" style="min-height:120px;" placeholder="Write your post..."></textarea></div>
+    <p class="form-error" id="f-error" style="display:none"></p>
+    <button class="btn-primary" onclick="saveThread()">Post Thread</button>
+  </div>
+</div>
+
+<!-- PIXEL CONFIRM MODAL -->
+<div class="modal-overlay" id="pixel-confirm-modal">
+  <div class="modal" style="max-width:360px;text-align:center;">
+    <p id="pixel-confirm-msg" style="font-family:'Press Start 2P',monospace;font-size:10px;color:var(--yellow);line-height:1.8;margin-bottom:24px;"></p>
+    <div style="display:flex;gap:12px;">
+      <button class="btn-danger" style="flex:1;padding:12px;font-size:9px;" id="pixel-confirm-yes">YES</button>
+      <button class="btn-secondary" style="flex:1;padding:12px;font-size:9px;" onclick="closeModal('pixel-confirm-modal')">NO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     EDITOR PANEL (Owner/Admin/Editor only)
+════════════════════════════════════ -->
+<div class="editor-panel" id="editor-panel">
+  <div class="editor-header">
+    <h3 id="editor-panel-title">Editor Panel</h3>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn-secondary" onclick="doLogout()">Log out</button>
+      <button class="modal-close" style="position:static;font-size:20px;" onclick="closeEditor()">&times;</button>
+    </div>
+  </div>
+  <div class="editor-tabs" id="editor-tabs-bar">
+    <button class="editor-tab active" onclick="switchTab(event,'home')" id="etab-btn-home">Home</button>
+    <button class="editor-tab" onclick="switchTab(event,'ann')" id="etab-btn-ann">Announce</button>
+    <button class="editor-tab" onclick="switchTab(event,'portfolio')" id="etab-btn-portfolio">Portfolio</button>
+    <button class="editor-tab" onclick="switchTab(event,'wiki')" id="etab-btn-wiki">Wiki</button>
+    <button class="editor-tab" onclick="switchTab(event,'moderate')" id="etab-btn-moderate">Moderate</button>
+    <button class="editor-tab" onclick="switchTab(event,'members')" id="etab-btn-members">Members</button>
+    <button class="editor-tab" onclick="switchTab(event,'dashboard')" id="etab-btn-dashboard">📊 Dash</button>
+    <button class="editor-tab" onclick="switchTab(event,'system')" id="etab-btn-system">⚙️ System</button>
+    <button class="editor-tab" onclick="switchTab(event,'abuse')" style="color:var(--accent2);" id="etab-btn-abuse">😈 Abuse</button>
+  </div>
+  <div class="editor-body">
+
+    <div class="editor-tab-content active" id="etab-home">
+      <div class="editor-section">
+        <p class="editor-section-title">Home Description</p>
+        <div class="form-group"><label>Description</label><textarea id="e-home-desc" placeholder="Welcome text..."></textarea></div>
+        <button class="btn-primary" onclick="saveHomeContent()">Save</button>
+      </div>
+      <div class="editor-section">
+        <p class="editor-section-title">Footer</p>
+        <div class="form-group"><label>Footer Left</label><input type="text" id="e-footer-left"></div>
+        <div class="form-group"><label>Footer Right</label><input type="text" id="e-footer-right"></div>
+        <button class="btn-primary" onclick="saveFooter()">Save</button>
+      </div>
+    </div>
+
+    <div class="editor-tab-content" id="etab-ann">
+      <div class="editor-section">
+        <p class="editor-section-title">Announcements</p>
+        <div id="editor-ann-list"></div>
+        <div class="editor-actions"><button class="btn-primary" style="flex:1" onclick="openAddAnn()">+ Add Announcement</button></div>
+      </div>
+    </div>
+
+    <div class="editor-tab-content" id="etab-portfolio">
+      <div class="editor-section">
+        <p class="editor-section-title">Projects</p>
+        <div id="editor-projects-list"></div>
+        <div class="editor-actions"><button class="btn-primary" style="flex:1" onclick="openAddProject()">+ Add Project</button></div>
+      </div>
+    </div>
+
+    <div class="editor-tab-content" id="etab-wiki">
+      <div class="editor-section">
+        <p class="editor-section-title">Wiki Pages</p>
+        <div id="editor-wiki-list"></div>
+        <div class="editor-actions"><button class="btn-primary" style="flex:1" onclick="openAddWiki()">+ Add Wiki Page</button></div>
+      </div>
+    </div>
+
+    <div class="editor-tab-content" id="etab-moderate">
+      <div class="editor-section">
+        <p class="editor-section-title">Chat Messages</p>
+        <div id="mod-chat-list"></div>
+      </div>
+      <div class="editor-section">
+        <p class="editor-section-title">Suggestions</p>
+        <div id="mod-suggest-list"></div>
+      </div>
+      <div class="editor-section">
+        <p class="editor-section-title">Trades</p>
+        <div id="mod-trade-list"></div>
+      </div>
+      <div class="editor-section">
+        <p class="editor-section-title">Forum Threads</p>
+        <div id="mod-forum-list"></div>
+      </div>
+    </div>
+
+    <div class="editor-tab-content" id="etab-members">
+      <div class="editor-section">
+        <p class="editor-section-title">Manage Members</p>
+        <p style="font-family:'VT323',monospace;font-size:17px;color:var(--ink-light);margin-bottom:16px;">Assign roles to members. Owner can assign any role.</p>
+        <div id="editor-members-list"></div>
+      </div>
+    </div>
+
+    <div class="editor-tab-content" id="etab-dashboard">
+      <div class="editor-section">
+        <p class="editor-section-title">📊 Overview</p>
+        <div id="dash-overview"></div>
+      </div>
+      <div class="editor-section">
+        <p class="editor-section-title">📈 Analytics</p>
+        <div id="dash-analytics"></div>
+      </div>
+      <div class="editor-section">
+        <p class="editor-section-title">🕒 Recent Activity</p>
+        <div id="dash-activity"></div>
+      </div>
+    </div>
+
+    <div class="editor-tab-content" id="etab-system">
+      <div class="editor-section">
+        <p class="editor-section-title">⚙️ Settings</p>
+        <div class="form-group"><label>Hub Name</label><input type="text" id="sys-hub-name" placeholder="Lubspil Hub"></div>
+        <div class="form-group"><label>Welcome Message</label><textarea id="sys-welcome" placeholder="Shown on the home page..."></textarea></div>
+        <button class="btn-primary" onclick="saveSystemSettings()">Save Settings</button>
+      </div>
+      <div class="editor-section">
+        <p class="editor-section-title">🔌 Feature Flags</p>
+        <div id="feature-flags-list"></div>
+        <button class="btn-primary" style="margin-top:12px;" onclick="saveFeatureFlags()">Save Flags</button>
+      </div>
+      <div class="editor-section">
+        <p class="editor-section-title">🗑️ Danger Zone</p>
+        <p style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--red);line-height:1.8;margin-bottom:12px;">These actions cannot be undone!</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn-danger" style="width:100%;padding:10px;" onclick="clearAllChat()">Clear All Chat</button>
+          <button class="btn-danger" style="width:100%;padding:10px;" onclick="clearAllSuggestions()">Clear Suggestions</button>
+          <button class="btn-danger" style="width:100%;padding:10px;" onclick="clearAllTrades()">Clear Trades</button>
+          <button class="btn-danger" style="width:100%;padding:10px;" onclick="clearAllForum()">Clear Forum</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-tab-content" id="etab-abuse">
+      <div class="editor-section">
+        <p class="editor-section-title" style="color:var(--accent2);">😈 Admin Abuse</p>
+        <p style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink-light);line-height:1.8;margin-bottom:16px;">Owner-only chaos controls.</p>
+        <div style="background:var(--panel);border:2px solid var(--accent2);padding:14px;margin-bottom:12px;box-shadow:3px 3px 0 var(--accent3);">
+          <p style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--yellow);margin-bottom:10px;">🪩 DISCO MODE</p>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" style="flex:1;background:var(--accent2);border-color:var(--accent3);" onclick="startDisco()">🕺 START</button><button class="btn-secondary" style="flex:1;" onclick="stopAllEffects()">⏹ STOP</button></div>
+        </div>
+        <div style="background:var(--panel);border:2px solid var(--yellow);padding:14px;margin-bottom:12px;box-shadow:3px 3px 0 #b89600;">
+          <p style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--yellow);margin-bottom:10px;">⚡ LIGHTNING STRIKE</p>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" style="flex:1;background:#b89600;border-color:var(--yellow);color:#000;" onclick="startLightning()">⚡ STRIKE!</button><button class="btn-secondary" style="flex:1;" onclick="stopAllEffects()">⏹ STOP</button></div>
+        </div>
+        <div style="background:var(--panel);border:2px solid var(--green);padding:14px;margin-bottom:12px;box-shadow:3px 3px 0 #037a5c;">
+          <p style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--green);margin-bottom:10px;">📢 GLOBAL MESSAGE</p>
+          <div class="form-group" style="margin-bottom:8px;"><input type="text" id="global-msg-input" placeholder="Type your message..." maxlength="80"></div>
+          <button class="btn-primary" style="background:var(--green);border-color:#04a87f;" onclick="sendGlobalMessage()">📤 SEND TO ALL</button>
+        </div>
+        <div style="background:var(--panel);border:2px solid #39ff14;padding:14px;margin-bottom:12px;box-shadow:3px 3px 0 #1a7a00;">
+          <p style="font-family:'Press Start 2P',monospace;font-size:9px;color:#39ff14;margin-bottom:10px;">☢️ TOXIC EVENT</p>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" style="flex:1;background:#1a5c00;border-color:#39ff14;color:#39ff14;" onclick="startToxic()">☢️ INFECT!</button><button class="btn-secondary" style="flex:1;" onclick="stopAllEffects()">⏹ STOP</button></div>
+        </div>
+        <div style="background:var(--panel);border:2px solid #b44fff;padding:14px;margin-bottom:12px;box-shadow:3px 3px 0 #5500aa;">
+          <p style="font-family:'Press Start 2P',monospace;font-size:9px;color:#b44fff;margin-bottom:10px;">🌌 GLITCH EVENT</p>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" style="flex:1;background:#2a005c;border-color:#b44fff;color:#b44fff;" onclick="startGlitch()">🌌 GLITCH!</button><button class="btn-secondary" style="flex:1;" onclick="stopAllEffects()">⏹ STOP</button></div>
+        </div>
+        <div style="background:var(--panel);border:2px solid #ff4400;padding:14px;margin-bottom:12px;box-shadow:3px 3px 0 #8b1a00;">
+          <p style="font-family:'Press Start 2P',monospace;font-size:9px;color:#ff6622;margin-bottom:10px;">🔥 CHAOS EVENT</p>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" style="flex:1;background:#5c1a00;border-color:#ff4400;color:#ff6622;" onclick="startChaos()">🔥 UNLEASH!</button><button class="btn-secondary" style="flex:1;" onclick="stopAllEffects()">⏹ STOP</button></div>
+        </div>
+        <div style="background:var(--panel);border:2px solid #ff8c00;padding:14px;margin-bottom:12px;box-shadow:3px 3px 0 #7a3d00;">
+          <p style="font-family:'Press Start 2P',monospace;font-size:9px;color:#ff8c00;margin-bottom:10px;">🌮 TACO EVENT</p>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" style="flex:1;background:#7a3d00;border-color:#ff8c00;color:#ff8c00;" onclick="startTaco()">🌮 TACO TIME!</button><button class="btn-secondary" style="flex:1;" onclick="stopAllEffects()">⏹ STOP</button></div>
+        </div>
+        <div style="background:linear-gradient(135deg,#1a0030,#001a3a,#1a1a00,#1a0010);border:3px solid var(--accent2);padding:14px;box-shadow:3px 3px 0 var(--accent3);">
+          <p style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--yellow);margin-bottom:10px;text-shadow:2px 2px 0 var(--accent2);">💀 ALL EFFECTS</p>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" style="flex:1;background:linear-gradient(90deg,#f72585,#7209b7,#3a86ff);border-color:#ffd60a;font-size:8px;" onclick="startAllEffects()">💀 ACTIVATE ALL</button><button class="btn-secondary" style="flex:1;" onclick="stopAllEffects()">⏹ STOP ALL</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  CONSTANTS & ROLE SYSTEM
+//  Roles: owner > admin > editor > member
+//  owner  = iliaselmahdaoui29@gmail.com (auto)
+//  admin  = can be assigned by owner
+//  editor = can be assigned by owner/admin
+//  member = everyone else (default on signup)
+//
+//  PERMISSIONS:
+//  - member:  chat, forum, suggestions, trading, wiki READ
+//  - editor:  member + wiki write, portfolio, announcements
+//  - admin:   editor + moderate, manage editor/member roles
+//  - owner:   full access including abuse panel & member management
+// ══════════════════════════════════════════════════════
+const OWNER_EMAIL = 'iliaselmahdaoui29@gmail.com';
+
+const ROLE_RANK = {owner:4, admin:3, editor:2, member:1};
+function canAccess(user, minRole){
+  if(!user) return false;
+  return (ROLE_RANK[user.role]||0) >= (ROLE_RANK[minRole]||0);
+}
+// What editor tabs are visible per role
+const TAB_VISIBILITY = {
+  // tabId: minRole
+  'etab-btn-home':      'editor',
+  'etab-btn-ann':       'editor',
+  'etab-btn-portfolio': 'editor',
+  'etab-btn-wiki':      'editor',
+  'etab-btn-moderate':  'admin',
+  'etab-btn-members':   'admin',
+  'etab-btn-dashboard': 'editor',
+  'etab-btn-system':    'owner',
+  'etab-btn-abuse':     'owner',
+};
+
+let state = loadState();
+let loggedIn = false;
+let currentUser = null;
+let currentWikiPage = 0;
+let currentThreadId = null;
+const EMOJIS = ['👍','❤️','😂','😮','🔥','👀'];
+
+// ── STATE ──
+function loadState(){
+  try{
+    const s = localStorage.getItem('lubspil_v5');
+    const d = s ? JSON.parse(s) : defaultState();
+    if(!d.forum) d.forum=[];
+    if(!d.settings) d.settings={hubName:'Lubspil Hub',welcome:''};
+    if(!d.features) d.features={chat:true,suggestions:true,trading:true,forum:true,wiki:true,portfolio:true};
+    if(!d.chat) d.chat=[];
+    if(!d.suggestions) d.suggestions=[];
+    if(!d.trades) d.trades=[];
+    if(!d.announcements) d.announcements=[];
+    if(!d.projects) d.projects=[];
+    if(!d.wiki) d.wiki=[];
+    if(!d.users) d.users=[];
+    // ensure all users have a role
+    d.users.forEach(u=>{if(!u.role) u.role='member';});
+    return d;
+  } catch(e){return defaultState();}
+}
+function defaultState(){
+  return{homeDesc:'Your central hub for everything Lubspil. Chat, trade, suggest, and explore — all in one place.',
+    footerLeft:'© Lubspil Hub',footerRight:'All rights reserved.',
+    announcements:[],projects:[],wiki:[],users:[],chat:[],suggestions:[],trades:[],forum:[],
+    settings:{hubName:'Lubspil Hub',welcome:''},
+    features:{chat:true,suggestions:true,trading:true,forum:true,wiki:true,portfolio:true}};
+}
+function saveState(){localStorage.setItem('lubspil_v5',JSON.stringify(state));}
+
+// ── ROLE HELPERS ──
+function getRoleClass(r){return r==='owner'?'role-owner':r==='admin'?'role-admin':r==='editor'?'role-editor':'role-member';}
+function getRoleLabel(r){return r==='owner'?'Owner':r==='admin'?'Admin':r==='editor'?'Editor':'Member';}
+function roleBadgeHtml(r){return `<span class="role-badge ${getRoleClass(r)}">${getRoleLabel(r)}</span>`;}
+
+// ── NAV ──
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const nb = document.getElementById('nav-'+page);
+  if(nb) nb.classList.add('active');
+  if(page==='wiki') renderWikiNav();
+  if(page==='chat') renderChat();
+  if(page==='suggestions') renderSuggestions();
+  if(page==='trading') renderTrading();
+  if(page==='forum') renderForum();
+}
+
+// ── RENDER ALL ──
+function renderAll(){
+  document.getElementById('home-desc').textContent = state.homeDesc;
+  document.getElementById('footer-left').textContent = state.footerLeft;
+  document.getElementById('footer-right').textContent = state.footerRight;
+  document.getElementById('stat-ann').textContent = state.announcements.length;
+  document.getElementById('stat-proj').textContent = state.projects.length;
+  document.getElementById('stat-wiki').textContent = state.wiki.length;
+  document.getElementById('stat-members').textContent = state.users.length;
+  renderAnnouncements(); renderProjects(); renderWikiNav();
+}
+
+// ── ANNOUNCEMENTS ──
+function renderAnnouncements(){
+  const el = document.getElementById('ann-list');
+  if(!state.announcements.length){el.innerHTML='<div class="empty-state">No announcements yet.</div>';return;}
+  el.innerHTML = [...state.announcements].reverse().map(a=>`
+    <div class="ann-card">
+      <div class="ann-top">
+        <div class="ann-meta">${a.tag?`<span class="ann-tag">${esc(a.tag)}</span>`:''}<span class="ann-date">${a.date}</span></div>
+        <div class="ann-author"><span class="ann-author-name">${esc(a.authorName)}</span>${roleBadgeHtml(a.authorRole)}</div>
+      </div>
+      <div class="ann-title">${esc(a.title)}</div>
+      <div class="ann-body">${esc(a.body)}</div>
+    </div>`).join('');
+}
+
+// ── PROJECTS ──
+function renderProjects(){
+  const el = document.getElementById('projects-grid');
+  if(!state.projects.length){el.innerHTML='<div class="empty-state">No projects yet.</div>';return;}
+  el.innerHTML = state.projects.map((p,i)=>{
+    const embed = streamableEmbed(p.video);
+    return `<div class="project-card"><div class="project-inner">
+      <div class="project-num">0${i+1}</div>
+      <div class="project-title">${esc(p.title)}</div>
+      <p class="project-desc">${esc(p.desc)}</p>
+      ${embed?`<iframe class="project-video" src="${embed}" allowfullscreen loading="lazy"></iframe>`:''}
+      ${p.tag?`<span class="project-tag">${esc(p.tag)}</span>`:''}
+    </div></div>`;
+  }).join('');
+}
+
+// ── WIKI ──
+function renderWikiNav(){
+  const nav = document.getElementById('wiki-nav');
+  if(!state.wiki.length){
+    nav.innerHTML='<p style="font-family:\'VT323\',monospace;font-size:18px;color:var(--ink-light);">No pages yet.</p>';
+    document.getElementById('wiki-content').innerHTML='<div class="empty-state">No wiki pages yet.</div>';return;
+  }
+  nav.innerHTML = state.wiki.map((w,i)=>`<button class="wiki-nav-item ${i===currentWikiPage?'active':''}" onclick="showWikiPage(${i})">${esc(w.title)}</button>`).join('');
+  showWikiPage(currentWikiPage < state.wiki.length ? currentWikiPage : 0);
+}
+function showWikiPage(i){
+  currentWikiPage = i;
+  const w = state.wiki[i];
+  document.getElementById('wiki-content').innerHTML=`<div class="wiki-article-title">${esc(w.title)}</div><div class="wiki-article-meta">Last updated: ${w.date}</div><div class="wiki-article-body">${esc(w.body)}</div>`;
+  document.querySelectorAll('.wiki-nav-item').forEach((el,idx)=>el.classList.toggle('active',idx===i));
+}
+
+// ── CHAT ──
+function renderChat(){
+  const area = document.getElementById('chat-area');
+  if(!loggedIn){
+    area.innerHTML=`<div class="chat-locked"><p>You need to be logged in to chat.</p><button class="btn-outline" onclick="openAuthModal()">Login / Register</button></div>`;
+    return;
+  }
+  area.innerHTML=`
+    <div class="chat-box" id="chat-box">${renderChatMessages()}</div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Type a message..." maxlength="300" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">Send</button>
+    </div>`;
+  scrollChat();
+}
+function renderChatMessages(){
+  if(!state.chat.length) return '<p style="font-family:\'VT323\',monospace;font-size:18px;color:var(--ink-light);text-align:center;margin:auto;">No messages yet. Say hello!</p>';
+  return state.chat.map(m=>`
+    <div class="chat-msg ${m.username===currentUser?.username?'mine':''}">
+      <div class="chat-msg-header">
+        <span class="chat-msg-name">${esc(m.username)}</span>
+        ${roleBadgeHtml(m.role)}
+        <span class="chat-msg-time">${m.time}</span>
+      </div>
+      <div class="chat-msg-body">${esc(m.text)}</div>
+    </div>`).join('');
+}
+function sendChat(){
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  const now = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  state.chat.push({username:currentUser.username,role:currentUser.role,text,time:now});
+  if(state.chat.length>200) state.chat = state.chat.slice(-200);
+  saveState(); input.value='';
+  const box = document.getElementById('chat-box');
+  if(box){box.innerHTML=renderChatMessages();scrollChat();}
+}
+function scrollChat(){const box=document.getElementById('chat-box');if(box)box.scrollTop=box.scrollHeight;}
+
+// ── SUGGESTIONS ──
+function renderSuggestions(){
+  const area = document.getElementById('suggestions-area');
+  if(!loggedIn){area.innerHTML='<div class="locked-msg">Log in to post and read suggestions.</div>';return;}
+  const posts = state.suggestions.length
+    ? [...state.suggestions].reverse().map(s=>`
+      <div class="post-card suggest">
+        <div class="post-top">
+          <div class="post-meta"><span class="post-tag suggest">Suggestion</span><span class="post-date">${s.date}</span></div>
+          <div class="post-author"><span class="post-author-name">${esc(s.authorName)}</span>${roleBadgeHtml(s.authorRole)}</div>
+        </div>
+        <div class="post-title">${esc(s.title)}</div>
+        <div class="post-body">${esc(s.body)}</div>
+      </div>`).join('')
+    : '<div class="empty-state">No suggestions yet. Be the first!</div>';
+  area.innerHTML=`<div class="post-new-btn"><button class="btn-outline" onclick="openModal('suggest-modal')">+ New Suggestion</button></div><div class="posts-grid">${posts}</div>`;
+}
+
+// ── TRADING ──
+function renderTrading(){
+  const area = document.getElementById('trading-area');
+  if(!loggedIn){area.innerHTML='<div class="locked-msg">Log in to post and browse trades.</div>';return;}
+  const posts = state.trades.length
+    ? [...state.trades].reverse().map(t=>`
+      <div class="post-card trade">
+        <div class="post-top">
+          <div class="post-meta"><span class="post-tag trade">Trade</span>${t.game?`<span class="post-tag trade">${esc(t.game)}</span>`:''}<span class="post-date">${t.date}</span></div>
+          <div class="post-author"><span class="post-author-name">${esc(t.authorName)}</span>${roleBadgeHtml(t.authorRole)}</div>
+        </div>
+        <div class="post-title">${esc(t.title)}</div>
+        <div class="post-body">${esc(t.body)}</div>
+      </div>`).join('')
+    : '<div class="empty-state">No trades yet. Post yours!</div>';
+  area.innerHTML=`<div class="post-new-btn"><button class="btn-outline" onclick="openModal('trade-modal')">+ New Trade</button></div><div class="posts-grid">${posts}</div>`;
+}
+
+// ── POST SAVES ──
+function saveSuggestion(){
+  const title=document.getElementById('sug-title').value.trim();
+  const err=document.getElementById('sug-error');
+  if(!title){err.textContent='Please enter a title.';err.style.display='';return;}
+  const now=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  state.suggestions.push({title,body:document.getElementById('sug-body').value.trim(),date:now,authorName:currentUser.username,authorRole:currentUser.role});
+  saveState();closeModal('suggest-modal');
+  document.getElementById('sug-title').value='';document.getElementById('sug-body').value='';
+  renderSuggestions();flash('Suggestion posted!');
+}
+function saveTrade(){
+  const title=document.getElementById('tr-title').value.trim();
+  const err=document.getElementById('tr-error');
+  if(!title){err.textContent='Please enter a title.';err.style.display='';return;}
+  const now=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  state.trades.push({title,game:document.getElementById('tr-game').value.trim(),body:document.getElementById('tr-body').value.trim(),date:now,authorName:currentUser.username,authorRole:currentUser.role});
+  saveState();closeModal('trade-modal');
+  document.getElementById('tr-title').value='';document.getElementById('tr-game').value='';document.getElementById('tr-body').value='';
+  renderTrading();flash('Trade posted!');
+}
+
+// ══════════════════════════════════
+//  AUTH SYSTEM
+// ══════════════════════════════════
+function openAuthModal(){
+  if(loggedIn){openEditor();return;}
+  showLogin();
+  openModal('auth-modal');
+}
+function showLogin(){
+  document.getElementById('form-login').style.display='';
+  document.getElementById('form-signup').style.display='none';
+  document.getElementById('login-error').style.display='none';
+  document.getElementById('login-email').value='';
+  document.getElementById('login-password').value='';
+}
+function showSignup(){
+  document.getElementById('form-login').style.display='none';
+  document.getElementById('form-signup').style.display='';
+  document.getElementById('signup-error').style.display='none';
+  document.getElementById('signup-success').style.display='none';
+}
+function doLogin(){
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const p = document.getElementById('login-password').value;
+  const err = document.getElementById('login-error');
+  if(!email||!p){err.textContent='Please fill in all fields.';err.style.display='';return;}
+  const user = state.users.find(x=>x.email===email && x.password===p);
+  if(!user){err.textContent='Incorrect email or password.';err.style.display='';return;}
+  // sync role for owner in case it changed
+  if(user.email===OWNER_EMAIL && user.role!=='owner'){user.role='owner';saveState();}
+  setLoggedIn(user);
+  closeModal('auth-modal');
+  flash(`Welcome back, ${user.username}! 👾`);
+}
+function doSignup(){
+  const email = document.getElementById('signup-email').value.trim().toLowerCase();
+  const u = document.getElementById('signup-username').value.trim();
+  const p = document.getElementById('signup-password').value;
+  const c = document.getElementById('signup-confirm').value;
+  const err = document.getElementById('signup-error');
+  const suc = document.getElementById('signup-success');
+  err.style.display='none'; suc.style.display='none';
+  if(!email||!u||!p||!c){err.textContent='Please fill in all fields.';err.style.display='';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Please enter a valid email address.';err.style.display='';return;}
+  if(u.length<2){err.textContent='Username must be at least 2 characters.';err.style.display='';return;}
+  if(p!==c){err.textContent='Passwords do not match.';err.style.display='';return;}
+  if(p.length<6){err.textContent='Password must be at least 6 characters.';err.style.display='';return;}
+  if(state.users.find(x=>x.username.toLowerCase()===u.toLowerCase())){err.textContent='Username already taken.';err.style.display='';return;}
+  if(state.users.find(x=>x.email===email)){err.textContent='An account with this email already exists.';err.style.display='';return;}
+  // determine role
+  const role = email === OWNER_EMAIL ? 'owner' : 'member';
+  const newUser = {email, username:u, password:p, role, joinDate: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
+  state.users.push(newUser);
+  saveState();
+  setLoggedIn(newUser);
+  closeModal('auth-modal');
+  flash(`Account created! Welcome, ${u}! 🎮`);
+}
+function setLoggedIn(user){
+  loggedIn = true; currentUser = user;
+  // refresh user data from state (role might have changed)
+  const fresh = state.users.find(x=>x.email===user.email);
+  if(fresh) currentUser = fresh;
+  document.getElementById('nav-user-info').style.display='flex';
+  document.getElementById('nav-username').textContent = currentUser.username;
+  const badge = document.getElementById('nav-role-badge');
+  badge.textContent = getRoleLabel(currentUser.role);
+  badge.className = 'role-badge '+getRoleClass(currentUser.role);
+  // show editor button only for non-members
+  const isEditor = canAccess(currentUser,'editor');
+  document.getElementById('nav-login-btn').style.display = 'none';
+  document.getElementById('nav-editor-btn').style.display = isEditor ? '' : 'none';
+  renderAll(); applyFeatureFlags();
+  // re-render current page if needed
+  renderChat(); renderSuggestions(); renderTrading(); renderForum();
+}
+function doLogout(){
+  loggedIn=false; currentUser=null; closeEditor();
+  document.getElementById('nav-user-info').style.display='none';
+  document.getElementById('nav-login-btn').style.display='';
+  document.getElementById('nav-editor-btn').style.display='none';
+  renderChat(); renderSuggestions(); renderTrading(); renderForum();
+  flash('Logged out. See you soon! 👋');
+}
+
+// ══════════════════════════════════
+//  EDITOR PANEL
+// ══════════════════════════════════
+function openEditor(){
+  if(!loggedIn || !canAccess(currentUser,'editor')) return;
+  // populate fields
+  document.getElementById('e-home-desc').value = state.homeDesc;
+  document.getElementById('e-footer-left').value = state.footerLeft;
+  document.getElementById('e-footer-right').value = state.footerRight;
+  document.getElementById('sys-hub-name').value = state.settings?.hubName||'Lubspil Hub';
+  document.getElementById('sys-welcome').value = state.settings?.welcome||'';
+  // show/hide tabs based on role
+  Object.entries(TAB_VISIBILITY).forEach(([btnId, minRole])=>{
+    const btn = document.getElementById(btnId);
+    if(btn) btn.style.display = canAccess(currentUser, minRole) ? '' : 'none';
+  });
+  renderEditorAnn(); renderEditorProjects(); renderEditorWiki();
+  renderEditorMembers(); renderModPanel(); renderFeatureFlags();
+  document.getElementById('editor-panel-title').textContent =
+    currentUser.role==='owner' ? '👑 Owner Panel' :
+    currentUser.role==='admin' ? '🛡️ Admin Panel' : '✏️ Editor Panel';
+  document.getElementById('editor-panel').classList.add('active');
+}
+function closeEditor(){document.getElementById('editor-panel').classList.remove('active');}
+function switchTab(e,tab){
+  document.querySelectorAll('.editor-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.editor-tab-content').forEach(t=>t.classList.remove('active'));
+  e.target.classList.add('active');
+  document.getElementById('etab-'+tab).classList.add('active');
+  if(tab==='dashboard') renderDashboard();
+  if(tab==='system') renderFeatureFlags();
+  if(tab==='members') renderEditorMembers();
+  if(tab==='moderate') renderModPanel();
+}
+function saveHomeContent(){state.homeDesc=document.getElementById('e-home-desc').value.trim();saveState();renderAll();flash('Saved!');}
+function saveFooter(){state.footerLeft=document.getElementById('e-footer-left').value.trim()||'© Lubspil Hub';state.footerRight=document.getElementById('e-footer-right').value.trim();saveState();renderAll();flash('Footer saved!');}
+
+// ── MODERATION ──
+function renderModPanel(){
+  // Chat
+  const chatEl = document.getElementById('mod-chat-list');
+  chatEl.innerHTML = !state.chat.length
+    ? '<p style="font-family:\'Press Start 2P\',monospace;font-size:8px;color:var(--ink-light);line-height:1.8;">No messages.</p>'
+    : state.chat.map((m,i)=>`<div class="item-row"><span class="item-row-title">${esc(m.username)}: ${esc(m.text.substring(0,40))}${m.text.length>40?'…':''}</span><button class="btn-danger" onclick="deleteChatMsg(${i})">Del</button></div>`).join('');
+  // Suggestions
+  const sugEl = document.getElementById('mod-suggest-list');
+  sugEl.innerHTML = !state.suggestions.length
+    ? '<p style="font-family:\'Press Start 2P\',monospace;font-size:8px;color:var(--ink-light);line-height:1.8;">No suggestions.</p>'
+    : state.suggestions.map((s,i)=>`<div class="item-row"><span class="item-row-title">${esc(s.authorName)}: ${esc(s.title)}</span><button class="btn-danger" onclick="deletePost(\'suggestions\',${i})">Del</button></div>`).join('');
+  // Trades
+  const trEl = document.getElementById('mod-trade-list');
+  trEl.innerHTML = !state.trades.length
+    ? '<p style="font-family:\'Press Start 2P\',monospace;font-size:8px;color:var(--ink-light);line-height:1.8;">No trades.</p>'
+    : state.trades.map((t,i)=>`<div class="item-row"><span class="item-row-title">${esc(t.authorName)}: ${esc(t.title)}</span><button class="btn-danger" onclick="deletePost(\'trades\',${i})">Del</button></div>`).join('');
+  // Forum
+  const frEl = document.getElementById('mod-forum-list');
+  frEl.innerHTML = !state.forum.length
+    ? '<p style="font-family:\'Press Start 2P\',monospace;font-size:8px;color:var(--ink-light);line-height:1.8;">No threads.</p>'
+    : state.forum.map((f,i)=>`<div class="item-row"><span class="item-row-title">${esc(f.authorName)}: ${esc(f.title)}</span><button class="btn-danger" onclick="deleteThread(${i})">Del</button></div>`).join('');
+}
+function deleteChatMsg(i){pixelConfirm('Delete this message?',()=>{state.chat.splice(i,1);saveState();renderModPanel();const box=document.getElementById('chat-box');if(box)box.innerHTML=renderChatMessages();flash('Deleted!');});}
+function deletePost(type,i){pixelConfirm('Delete this post?',()=>{state[type].splice(i,1);saveState();renderModPanel();if(type==='suggestions')renderSuggestions();if(type==='trades')renderTrading();flash('Deleted!');});}
+function deleteThread(i){pixelConfirm('Delete this thread?',()=>{state.forum.splice(i,1);saveState();renderModPanel();currentThreadId=null;renderForum();flash('Deleted!');});}
+
+// ── ANN CRUD ──
+function renderEditorAnn(){
+  const el=document.getElementById('editor-ann-list');
+  if(!state.announcements.length){el.innerHTML='<p style="font-family:\'VT323\',monospace;font-size:18px;color:var(--ink-light);">No announcements yet.</p>';return;}
+  el.innerHTML=state.announcements.map((a,i)=>`<div class="item-row"><span class="item-row-title">${esc(a.title)}</span><div style="display:flex;gap:5px;flex-shrink:0;"><button class="btn-secondary" onclick="openEditAnn(${i})">Edit</button><button class="btn-danger" onclick="deleteAnn(${i})">Del</button></div></div>`).join('');
+}
+function openAddAnn(){document.getElementById('ann-modal-title').textContent='Add Announcement';document.getElementById('ann-edit-id').value='';['a-title','a-tag','a-body'].forEach(id=>document.getElementById(id).value='');document.getElementById('ann-error').style.display='none';openModal('ann-modal');}
+function openEditAnn(i){const a=state.announcements[i];document.getElementById('ann-modal-title').textContent='Edit Announcement';document.getElementById('ann-edit-id').value=i;document.getElementById('a-title').value=a.title;document.getElementById('a-tag').value=a.tag||'';document.getElementById('a-body').value=a.body;document.getElementById('ann-error').style.display='none';openModal('ann-modal');}
+function saveAnn(){
+  if(!canAccess(currentUser,'editor')){flash('No permission!');return;}
+  const title=document.getElementById('a-title').value.trim();const err=document.getElementById('ann-error');
+  if(!title){err.textContent='Please enter a title.';err.style.display='';return;}
+  const now=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const id=document.getElementById('ann-edit-id').value;
+  if(id===''){state.announcements.push({title,tag:document.getElementById('a-tag').value.trim(),body:document.getElementById('a-body').value.trim(),date:now,authorName:currentUser.username,authorRole:currentUser.role});}
+  else{const orig=state.announcements[parseInt(id)];state.announcements[parseInt(id)]={title,tag:document.getElementById('a-tag').value.trim(),body:document.getElementById('a-body').value.trim(),date:now,authorName:orig.authorName,authorRole:orig.authorRole};}
+  saveState();renderAll();renderEditorAnn();closeModal('ann-modal');flash('Posted!');
+}
+function deleteAnn(i){pixelConfirm('Delete announcement?',()=>{state.announcements.splice(i,1);saveState();renderAll();renderEditorAnn();flash('Deleted!');});}
+
+// ── PROJECT CRUD ──
+function renderEditorProjects(){
+  const el=document.getElementById('editor-projects-list');
+  if(!state.projects.length){el.innerHTML='<p style="font-family:\'VT323\',monospace;font-size:18px;color:var(--ink-light);">No projects yet.</p>';return;}
+  el.innerHTML=state.projects.map((p,i)=>`<div class="item-row"><span class="item-row-title">${esc(p.title)}</span><div style="display:flex;gap:5px;flex-shrink:0;"><button class="btn-secondary" onclick="openEditProject(${i})">Edit</button><button class="btn-danger" onclick="deleteProject(${i})">Del</button></div></div>`).join('');
+}
+function openAddProject(){document.getElementById('project-modal-title').textContent='Add Project';document.getElementById('p-edit-id').value='';['p-title','p-desc','p-video','p-tag'].forEach(id=>document.getElementById(id).value='');document.getElementById('project-error').style.display='none';openModal('project-modal');}
+function openEditProject(i){const p=state.projects[i];document.getElementById('project-modal-title').textContent='Edit Project';document.getElementById('p-edit-id').value=i;document.getElementById('p-title').value=p.title;document.getElementById('p-desc').value=p.desc;document.getElementById('p-video').value=p.video;document.getElementById('p-tag').value=p.tag||'';document.getElementById('project-error').style.display='none';openModal('project-modal');}
+function saveProject(){
+  if(!canAccess(currentUser,'editor')){flash('No permission!');return;}
+  const title=document.getElementById('p-title').value.trim();const err=document.getElementById('project-error');
+  if(!title){err.textContent='Please enter a title.';err.style.display='';return;}
+  const obj={title,desc:document.getElementById('p-desc').value.trim(),video:document.getElementById('p-video').value.trim(),tag:document.getElementById('p-tag').value.trim()};
+  const id=document.getElementById('p-edit-id').value;
+  if(id==='') state.projects.push(obj); else state.projects[parseInt(id)]=obj;
+  saveState();renderAll();renderEditorProjects();closeModal('project-modal');flash('Saved!');
+}
+function deleteProject(i){pixelConfirm('Delete project?',()=>{state.projects.splice(i,1);saveState();renderAll();renderEditorProjects();flash('Deleted!');});}
+
+// ── WIKI CRUD ──
+function renderEditorWiki(){
+  const el=document.getElementById('editor-wiki-list');
+  if(!state.wiki.length){el.innerHTML='<p style="font-family:\'VT323\',monospace;font-size:18px;color:var(--ink-light);">No wiki pages yet.</p>';return;}
+  el.innerHTML=state.wiki.map((w,i)=>`<div class="item-row"><span class="item-row-title">${esc(w.title)}</span><div style="display:flex;gap:5px;flex-shrink:0;"><button class="btn-secondary" onclick="openEditWiki(${i})">Edit</button><button class="btn-danger" onclick="deleteWiki(${i})">Del</button></div></div>`).join('');
+}
+function openAddWiki(){document.getElementById('wiki-modal-title').textContent='Add Wiki Page';document.getElementById('w-edit-id').value='';document.getElementById('w-title').value='';document.getElementById('w-body').value='';document.getElementById('wiki-error').style.display='none';openModal('wiki-modal');}
+function openEditWiki(i){const w=state.wiki[i];document.getElementById('wiki-modal-title').textContent='Edit Wiki Page';document.getElementById('w-edit-id').value=i;document.getElementById('w-title').value=w.title;document.getElementById('w-body').value=w.body;document.getElementById('wiki-error').style.display='none';openModal('wiki-modal');}
+function saveWiki(){
+  if(!canAccess(currentUser,'editor')){flash('No permission!');return;}
+  const title=document.getElementById('w-title').value.trim();const err=document.getElementById('wiki-error');
+  if(!title){err.textContent='Please enter a title.';err.style.display='';return;}
+  const now=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const obj={title,body:document.getElementById('w-body').value.trim(),date:now};
+  const id=document.getElementById('w-edit-id').value;
+  if(id==='') state.wiki.push(obj); else state.wiki[parseInt(id)]=obj;
+  saveState();renderAll();renderEditorWiki();closeModal('wiki-modal');flash('Saved!');
+}
+function deleteWiki(i){pixelConfirm('Delete wiki page?',()=>{state.wiki.splice(i,1);if(currentWikiPage>=state.wiki.length)currentWikiPage=0;saveState();renderAll();renderEditorWiki();flash('Deleted!');});}
+
+// ── MEMBERS ──
+function renderEditorMembers(){
+  const el = document.getElementById('editor-members-list');
+  if(!state.users.length){el.innerHTML='<p style="font-family:\'VT323\',monospace;font-size:18px;color:var(--ink-light);">No members yet.</p>';return;}
+  el.innerHTML = state.users.map((u,i)=>{
+    const isOwner = u.role==='owner';
+    const isSelf = u.email===currentUser.email;
+    // Owner can set any role; Admin can only set editor/member; Editor can't manage
+    let roleSelect = `<span style="font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);">${getRoleLabel(u.role)}</span>`;
+    if(!isOwner && !isSelf && canAccess(currentUser,'admin')){
+      if(currentUser.role==='owner'){
+        roleSelect=`<select onchange="changeRole(${i},this.value)" style="font-family:'Press Start 2P',monospace;font-size:8px;background:var(--bg);border:2px solid var(--border2);padding:4px 8px;color:var(--ink);cursor:pointer;">
+          <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+          <option value="editor" ${u.role==='editor'?'selected':''}>Editor</option>
+          <option value="member" ${u.role==='member'?'selected':''}>Member</option>
+        </select>`;
+      } else {
+        // admin can only assign editor or member
+        roleSelect=`<select onchange="changeRole(${i},this.value)" style="font-family:'Press Start 2P',monospace;font-size:8px;background:var(--bg);border:2px solid var(--border2);padding:4px 8px;color:var(--ink);cursor:pointer;">
+          <option value="editor" ${u.role==='editor'?'selected':''}>Editor</option>
+          <option value="member" ${u.role==='member'?'selected':''}>Member</option>
+        </select>`;
+      }
+    }
+    return `<div class="member-row">
+      <div style="flex:1;">
+        <div class="member-row-name">${esc(u.username)} ${isSelf?'<span style="font-size:11px;color:var(--accent);">(you)</span>':''}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">${roleBadgeHtml(u.role)}<span style="font-family:\'VT323\',monospace;font-size:14px;color:var(--ink-light);">${u.joinDate||''}</span></div>
+      </div>
+      ${roleSelect}
+    </div>`;
+  }).join('');
+}
+function changeRole(i,newRole){
+  const target = state.users[i];
+  if(target.role==='owner') return; // can't change owner
+  if(newRole==='owner') return; // can't assign owner
+  // admin can't assign admin
+  if(currentUser.role==='admin' && newRole==='admin') return;
+  target.role = newRole;
+  saveState(); renderEditorMembers(); flash('Role updated!');
+}
+
+// ── FORUM ──
+function renderForum(){
+  const area = document.getElementById('forum-area');
+  if(!loggedIn){area.innerHTML='<div class="locked-msg">Log in to read and post in the forum.</div>';return;}
+  if(currentThreadId!==null){renderThread(currentThreadId);return;}
+  renderThreadList();
+}
+function renderThreadList(){
+  const area = document.getElementById('forum-area');
+  const threads = state.forum;
+  const listHtml = threads.length
+    ? [...threads].reverse().map((t,ri)=>{
+        const i=threads.length-1-ri;
+        const rc=(t.replies||[]).length, lc=(t.likes||[]).length;
+        return `<div class="forum-thread-row" onclick="openThread(${i})">
+          <div class="forum-thread-info">
+            <div class="forum-thread-title">${esc(t.title)}</div>
+            <div class="forum-thread-meta">
+              ${t.tag?`<span class="forum-tag">${esc(t.tag)}</span>`:''}
+              <span class="forum-thread-author">by ${esc(t.authorName)}</span>
+              ${roleBadgeHtml(t.authorRole)}
+              <span class="forum-thread-stats">${rc} repl${rc===1?'y':'ies'} · ${lc} like${lc===1?'':'s'} · ${t.date}</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="empty-state">No threads yet. Start one!</div>';
+  area.innerHTML=`<div style="margin-bottom:20px;"><button class="btn-outline" onclick="openModal(\'forum-modal\')">+ New Thread</button></div><div class="forum-list">${listHtml}</div>`;
+}
+function openThread(i){currentThreadId=i;renderThread(i);}
+function renderThread(i){
+  const t=state.forum[i];
+  if(!t){currentThreadId=null;renderThreadList();return;}
+  const area=document.getElementById('forum-area');
+  const myLike=(t.likes||[]).includes(currentUser?.username);
+  const reactionsHtml=EMOJIS.map(e=>{
+    const count=(t.reactions||{})[e]||0;
+    const reacted=((t.userReactions||{})[e]||[]).includes(currentUser?.username);
+    return `<button class="reaction-btn ${reacted?'reacted':''}" onclick="reactThread(${i},'${e}')">${e} <span class="reaction-count">${count||''}</span></button>`;
+  }).join('');
+  const repliesHtml=(t.replies||[]).map((r,ri)=>{
+    const myRLike=(r.likes||[]).includes(currentUser?.username);
+    const rrHtml=EMOJIS.map(e=>{
+      const count=(r.reactions||{})[e]||0;const reacted=((r.userReactions||{})[e]||[]).includes(currentUser?.username);
+      return `<button class="reaction-btn ${reacted?'reacted':''}" onclick="reactReply(${i},${ri},'${e}')" style="padding:3px 8px;font-size:12px;">${e} <span class="reaction-count">${count||''}</span></button>`;
+    }).join('');
+    return `<div class="reply-card">
+      <div class="reply-header"><span class="reply-name">${esc(r.authorName)}</span>${roleBadgeHtml(r.authorRole)}<span class="reply-time">${r.date}</span></div>
+      <div class="reply-body">${esc(r.body)}</div>
+      <div class="reply-actions">
+        <button class="reply-like ${myRLike?'liked':''}" onclick="likeReply(${i},${ri})">♥ ${(r.likes||[]).length||''} Like</button>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">${rrHtml}</div>
+      </div>
+    </div>`;
+  }).join('');
+  area.innerHTML=`
+    <button class="forum-back" onclick="backToList()">← Back to Forum</button>
+    <div class="forum-post-title">${esc(t.title)}</div>
+    <div class="forum-post-meta">
+      <span style="font-family:'VT323',monospace;font-size:18px;color:var(--ink-mid);">${esc(t.authorName)}</span>
+      ${roleBadgeHtml(t.authorRole)}
+      ${t.tag?`<span class="forum-tag">${esc(t.tag)}</span>`:''}
+      <span style="font-family:'VT323',monospace;font-size:16px;color:var(--ink-light);">${t.date}</span>
+    </div>
+    <div class="forum-post-body">${esc(t.body)}</div>
+    <div class="forum-reactions">${reactionsHtml}</div>
+    <button class="like-btn ${myLike?'liked':''}" onclick="likeThread(${i})">♥ ${(t.likes||[]).length||0} Like${(t.likes||[]).length===1?'':'s'}</button>
+    <div class="replies-section" style="margin-top:28px;">
+      <div class="replies-title">${(t.replies||[]).length} Repl${(t.replies||[]).length===1?'y':'ies'}</div>
+      ${repliesHtml}
+      <div class="reply-input-area">
+        <div class="replies-title">Leave a reply</div>
+        <textarea id="reply-input" placeholder="Write your reply..." rows="3"></textarea>
+        <button class="btn-primary" style="margin-top:8px;" onclick="postReply(${i})">Post Reply</button>
+      </div>
+    </div>`;
+}
+function backToList(){currentThreadId=null;renderThreadList();}
+function saveThread(){
+  const title=document.getElementById('f-title').value.trim();const err=document.getElementById('f-error');
+  if(!title){err.textContent='Please enter a title.';err.style.display='';return;}
+  const now=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  state.forum.push({title,tag:document.getElementById('f-tag').value.trim(),body:document.getElementById('f-body').value.trim(),date:now,authorName:currentUser.username,authorRole:currentUser.role,likes:[],reactions:{},userReactions:{},replies:[]});
+  saveState();closeModal('forum-modal');
+  document.getElementById('f-title').value='';document.getElementById('f-tag').value='';document.getElementById('f-body').value='';
+  renderThreadList();flash('Thread posted!');
+}
+function likeThread(i){if(!currentUser)return;const t=state.forum[i];t.likes=t.likes||[];const idx=t.likes.indexOf(currentUser.username);if(idx>-1)t.likes.splice(idx,1);else t.likes.push(currentUser.username);saveState();renderThread(i);}
+function reactThread(i,emoji){if(!currentUser)return;const t=state.forum[i];t.reactions=t.reactions||{};t.userReactions=t.userReactions||{};t.reactions[emoji]=(t.reactions[emoji]||0);t.userReactions[emoji]=t.userReactions[emoji]||[];const idx=t.userReactions[emoji].indexOf(currentUser.username);if(idx>-1){t.userReactions[emoji].splice(idx,1);t.reactions[emoji]--;}else{t.userReactions[emoji].push(currentUser.username);t.reactions[emoji]++;}saveState();renderThread(i);}
+function postReply(i){const body=document.getElementById('reply-input').value.trim();if(!body)return;const now=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});state.forum[i].replies=state.forum[i].replies||[];state.forum[i].replies.push({body,date:now,authorName:currentUser.username,authorRole:currentUser.role,likes:[],reactions:{},userReactions:{}});saveState();renderThread(i);flash('Reply posted!');}
+function likeReply(ti,ri){if(!currentUser)return;const r=state.forum[ti].replies[ri];r.likes=r.likes||[];const idx=r.likes.indexOf(currentUser.username);if(idx>-1)r.likes.splice(idx,1);else r.likes.push(currentUser.username);saveState();renderThread(ti);}
+function reactReply(ti,ri,emoji){if(!currentUser)return;const r=state.forum[ti].replies[ri];r.reactions=r.reactions||{};r.userReactions=r.userReactions||{};r.reactions[emoji]=(r.reactions[emoji]||0);r.userReactions[emoji]=r.userReactions[emoji]||[];const idx=r.userReactions[emoji].indexOf(currentUser.username);if(idx>-1){r.userReactions[emoji].splice(idx,1);r.reactions[emoji]--;}else{r.userReactions[emoji].push(currentUser.username);r.reactions[emoji]++;}saveState();renderThread(ti);}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const totalPosts=state.announcements.length+state.suggestions.length+state.trades.length+state.forum.length;
+  const totalReplies=state.forum.reduce((a,t)=>a+(t.replies||[]).length,0);
+  const overview=document.getElementById('dash-overview');
+  if(overview) overview.innerHTML=[
+    ['Members',state.users.length,'var(--green)'],['Posts',totalPosts,'var(--accent)'],
+    ['Chat Msgs',state.chat.length,'var(--yellow)'],['Replies',totalReplies,'var(--accent2)'],
+    ['Announces',state.announcements.length,'var(--accent3)'],['Wiki Pages',state.wiki.length,'var(--ink-mid)'],
+  ].map(([label,val,color])=>`<div style="background:var(--panel);border:2px solid ${color};padding:12px;text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,0.4);"><div style="font-family:'Press Start 2P',monospace;font-size:18px;color:${color};">${val}</div><div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink-light);margin-top:6px;">${label}</div></div>`).join('');
+  const analytics=document.getElementById('dash-analytics');
+  if(analytics){
+    const bars=[['Announces',state.announcements.length,'var(--accent)'],['Suggests',state.suggestions.length,'var(--yellow)'],['Trades',state.trades.length,'var(--green)'],['Threads',state.forum.length,'var(--accent2)'],['Projects',state.projects.length,'var(--accent3)'],['Chat',Math.min(state.chat.length,99),'var(--ink-mid)']];
+    const max=Math.max(...bars.map(b=>b[1]),1);
+    analytics.innerHTML='<div style="display:flex;flex-direction:column;gap:8px;">'+bars.map(([label,val,color])=>`<div style="display:flex;align-items:center;gap:8px;"><div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink-light);width:64px;flex-shrink:0;">${label}</div><div style="flex:1;background:var(--panel2);border:1px solid var(--border2);height:18px;position:relative;"><div style="width:${Math.round((val/max)*100)}%;height:100%;background:${color};"></div></div><div style="font-family:'Press Start 2P',monospace;font-size:9px;color:${color};width:20px;text-align:right;">${val}</div></div>`).join('')+'</div>';
+  }
+  const activity=document.getElementById('dash-activity');
+  if(activity){
+    const events=[...state.announcements.map(a=>({type:'📢',text:`Announcement: ${a.title}`,date:a.date,user:a.authorName})),...state.suggestions.map(s=>({type:'💡',text:`Suggestion: ${s.title}`,date:s.date,user:s.authorName})),...state.trades.map(t=>({type:'🔄',text:`Trade: ${t.title}`,date:t.date,user:t.authorName})),...state.forum.map(f=>({type:'🗣️',text:`Thread: ${f.title}`,date:f.date,user:f.authorName}))].slice(-8).reverse();
+    if(!events.length){activity.innerHTML='<p style="font-family:\'Press Start 2P\',monospace;font-size:8px;color:var(--ink-light);line-height:1.8;">No activity yet.</p>';return;}
+    activity.innerHTML=events.map(e=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border2);"><span style="font-size:14px;">${e.type}</span><div style="flex:1;min-width:0;"><div style="font-family:'VT323',monospace;font-size:16px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(e.text)}</div><div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink-light);">by ${esc(e.user)} · ${e.date}</div></div></div>`).join('');
+  }
+}
+
+// ── SYSTEM ──
+const FEATURE_LABELS={chat:'💬 Chat',suggestions:'💡 Suggestions',trading:'🔄 Trading',forum:'🗣️ Forum',wiki:'📖 Wiki',portfolio:'🎬 Portfolio'};
+function renderFeatureFlags(){
+  const el=document.getElementById('feature-flags-list');if(!el)return;
+  el.innerHTML=Object.entries(state.features).map(([key,val])=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border2);"><span style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--ink);">${FEATURE_LABELS[key]||key}</span><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="flag-${key}" ${val?'checked':''} style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;"><span style="font-family:'Press Start 2P',monospace;font-size:7px;color:${val?'var(--green)':'var(--red)'};" id="flag-label-${key}">${val?'ON':'OFF'}</span></label></div>`).join('');
+  Object.keys(state.features).forEach(key=>{const cb=document.getElementById('flag-'+key);if(cb)cb.onchange=()=>{document.getElementById('flag-label-'+key).textContent=cb.checked?'ON':'OFF';document.getElementById('flag-label-'+key).style.color=cb.checked?'var(--green)':'var(--red)';};});
+}
+function saveFeatureFlags(){Object.keys(state.features).forEach(key=>{const cb=document.getElementById('flag-'+key);if(cb)state.features[key]=cb.checked;});saveState();applyFeatureFlags();flash('Feature flags saved!');}
+function applyFeatureFlags(){
+  const navMap={chat:'nav-chat',suggestions:'nav-suggestions',trading:'nav-trading',forum:'nav-forum',wiki:'nav-wiki',portfolio:'nav-portfolio'};
+  Object.entries(state.features).forEach(([key,val])=>{const nav=document.getElementById(navMap[key]);if(nav)nav.style.display=val?'':'none';});
+}
+function saveSystemSettings(){state.settings.hubName=document.getElementById('sys-hub-name').value.trim()||'Lubspil Hub';state.settings.welcome=document.getElementById('sys-welcome').value.trim();if(state.settings.welcome)state.homeDesc=state.settings.welcome;saveState();renderAll();flash('Settings saved!');}
+function clearAllChat(){pixelConfirm('Clear ALL chat?',()=>{state.chat=[];saveState();renderModPanel();const box=document.getElementById('chat-box');if(box)box.innerHTML=renderChatMessages();flash('Chat cleared!');});}
+function clearAllSuggestions(){pixelConfirm('Clear ALL suggestions?',()=>{state.suggestions=[];saveState();renderModPanel();renderSuggestions();flash('Cleared!');});}
+function clearAllTrades(){pixelConfirm('Clear ALL trades?',()=>{state.trades=[];saveState();renderModPanel();renderTrading();flash('Cleared!');});}
+function clearAllForum(){pixelConfirm('Clear ALL forum?',()=>{state.forum=[];currentThreadId=null;saveState();renderModPanel();flash('Forum cleared!');});}
+
+// ── CHAOS EFFECTS ──
+let discoInterval=null,lightningInterval=null,globalMsgTimeout=null;
+function startDisco(){stopAllEffects();document.body.classList.add('disco-mode');discoInterval=setInterval(()=>{const el=document.createElement('div');el.textContent=['🪩','🕺','💃','✨','🌈','🎵','🎶'][Math.floor(Math.random()*7)];el.style.cssText=`position:fixed;font-size:${24+Math.random()*32}px;left:${Math.random()*90}vw;top:${Math.random()*80}vh;pointer-events:none;z-index:9995;transition:opacity 1s;`;document.body.appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),1000);},1500);},300);flash('🪩 DISCO MODE!');}
+function startLightning(){stopAllEffects();document.body.classList.add('lightning-mode');lightningInterval=setInterval(()=>{const bolt=document.createElement('div');bolt.className='lightning-bolt';bolt.textContent='⚡';bolt.style.left=Math.random()*90+'vw';bolt.style.top=Math.random()*70+'vh';document.body.appendChild(bolt);setTimeout(()=>bolt.remove(),700);},200);flash('⚡ LIGHTNING!');}
+function sendGlobalMessage(){const input=document.getElementById('global-msg-input');const msg=input.value.trim();if(!msg){flash('Type a message first!');return;}const banner=document.getElementById('global-msg-banner');document.getElementById('global-msg-text').textContent='📢 '+msg;banner.style.display='block';banner.style.animation='bannerIn 0.3s steps(4) both';if(globalMsgTimeout)clearTimeout(globalMsgTimeout);globalMsgTimeout=setTimeout(()=>{banner.style.opacity='0';banner.style.transition='opacity 0.5s';setTimeout(()=>{banner.style.display='none';banner.style.opacity='1';banner.style.transition='';},500);},5000);input.value='';flash('📢 Message sent!');}
+function startToxic(){stopAllEffects();document.body.classList.add('toxic-mode');discoInterval=setInterval(()=>{const drop=document.createElement('div');drop.className='toxic-drop';drop.textContent=['☢️','🧪','💀','🐍','🤢'][Math.floor(Math.random()*5)];drop.style.left=Math.random()*95+'vw';drop.style.top='-40px';document.body.appendChild(drop);setTimeout(()=>drop.remove(),2100);},180);flash('☢️ TOXIC!');}
+function startGlitch(){stopAllEffects();document.body.classList.add('glitch-mode');discoInterval=setInterval(()=>{const bar=document.createElement('div');bar.className='glitch-bar';bar.style.top=Math.random()*100+'vh';document.body.appendChild(bar);setTimeout(()=>bar.remove(),1600);if(Math.random()>0.5){const block=document.createElement('div');block.className='glitch-block';block.style.cssText=`left:${Math.random()*90}vw;top:${Math.random()*90}vh;width:${20+Math.random()*120}px;height:${4+Math.random()*16}px;`;document.body.appendChild(block);setTimeout(()=>block.remove(),120);}},120);flash('🌌 GLITCH!');}
+function startChaos(){stopAllEffects();document.body.classList.add('chaos-mode','lightning-mode','toxic-mode');const chaosEmojis=['🔥','💥','☢️','⚡','🌪️','💀','😈','🤯','👾'];discoInterval=setInterval(()=>{const em=document.createElement('div');em.className='chaos-emoji';em.textContent=chaosEmojis[Math.floor(Math.random()*chaosEmojis.length)];em.style.left=Math.random()*90+'vw';em.style.top=Math.random()*85+'vh';em.style.fontSize=(20+Math.random()*44)+'px';document.body.appendChild(em);setTimeout(()=>em.remove(),1100);const bar=document.createElement('div');bar.className='glitch-bar';bar.style.top=Math.random()*100+'vh';document.body.appendChild(bar);setTimeout(()=>bar.remove(),1600);},100);flash('🔥 CHAOS!');}
+function startTaco(){stopAllEffects();document.body.classList.add('taco-mode');const tacos=['🌮','🌯','🫔','🥙','🌶️'];discoInterval=setInterval(()=>{const t=document.createElement('div');t.className='taco-item';const dur=1.5+Math.random()*2;t.textContent=tacos[Math.floor(Math.random()*tacos.length)];t.style.cssText=`left:${Math.random()*95}vw;top:-60px;font-size:${24+Math.random()*48}px;animation-duration:${dur}s;`;document.body.appendChild(t);setTimeout(()=>t.remove(),dur*1000+200);},120);flash('🌮 TACO TIME!');}
+function startAllEffects(){stopAllEffects();document.body.classList.add('disco-mode','lightning-mode','toxic-mode','glitch-mode','chaos-mode','taco-mode');const allEmojis=['🌮','☢️','⚡','🪩','🔥','💥','🌌','😈','💀','🤯','👾'];discoInterval=setInterval(()=>{const taco=document.createElement('div');taco.className='taco-item';taco.textContent=allEmojis[Math.floor(Math.random()*allEmojis.length)];const dur=1+Math.random()*2;taco.style.cssText=`left:${Math.random()*95}vw;top:-60px;font-size:${20+Math.random()*50}px;animation-duration:${dur}s;`;document.body.appendChild(taco);setTimeout(()=>taco.remove(),dur*1000+200);const bar=document.createElement('div');bar.className='glitch-bar';bar.style.top=Math.random()*100+'vh';document.body.appendChild(bar);setTimeout(()=>bar.remove(),1600);const bolt=document.createElement('div');bolt.className='lightning-bolt';bolt.textContent='⚡';bolt.style.left=Math.random()*90+'vw';bolt.style.top=Math.random()*80+'vh';document.body.appendChild(bolt);setTimeout(()=>bolt.remove(),700);},80);flash('💀 ALL EFFECTS!');}
+function stopAllEffects(){document.body.classList.remove('disco-mode','lightning-mode','toxic-mode','glitch-mode','chaos-mode','taco-mode');if(discoInterval){clearInterval(discoInterval);discoInterval=null;}if(lightningInterval){clearInterval(lightningInterval);lightningInterval=null;}document.querySelectorAll('.lightning-bolt,.toxic-drop,.glitch-bar,.glitch-block,.chaos-emoji,.taco-item').forEach(b=>b.remove());flash('⏹ Stopped!');}
+
+// ── UTILS ──
+function streamableEmbed(url){if(!url)return'';const m=url.match(/streamable\.com\/([a-zA-Z0-9]+)/);return m?`https://streamable.com/e/${m[1]}`:'';;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function pixelConfirm(msg,onYes){document.getElementById('pixel-confirm-msg').textContent=msg;document.getElementById('pixel-confirm-yes').onclick=()=>{closeModal('pixel-confirm-modal');onYes();};openModal('pixel-confirm-modal');}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+function openModal(id){document.getElementById(id).classList.add('active');}
+function flash(msg){
+  const el=document.createElement('div');el.textContent=msg;
+  Object.assign(el.style,{position:'fixed',bottom:'28px',left:'50%',transform:'translateX(-50%)',background:'var(--bg2)',color:'var(--yellow)',fontFamily:"'Press Start 2P',monospace",fontSize:'9px',border:'3px solid var(--accent)',boxShadow:'4px 4px 0 var(--border2)',padding:'10px 20px',zIndex:'9999',whiteSpace:'nowrap'});
+  document.body.appendChild(el);setTimeout(()=>el.remove(),2200);
+}
+
+// ── INIT ──
+renderAll();
+applyFeatureFlags();
+</script>
+</body>
+</html>
